@@ -79,6 +79,7 @@ const I18N = {
     photo: 'ছবি', vector: 'ভেক্টর', video: 'ভিডিও', csvName: 'CSV-তে ফাইলনেম',
     modelNotFound: 'মডেল পাওয়া যায়নি: {m}। "API Key" → Test করে অন্য মডেল বাছুন।',
     modelsLoaded: '{n}টি মডেল পাওয়া গেছে',
+    modelSwitched: '{o} মডেল বন্ধ হয়ে গেছে, স্বয়ংক্রিয়ভাবে {m} ব্যবহার করা হচ্ছে',
     added: '{n}টি ফাইল যোগ হয়েছে', bulkDone: '{n}টি ফাইলে আপডেট হয়েছে'
   },
   en: {
@@ -147,6 +148,7 @@ const I18N = {
     photo: 'Photo', vector: 'Vector', video: 'Video', csvName: 'CSV filename',
     modelNotFound: 'Model not found: {m}. Open "API Keys" → Test and pick another model.',
     modelsLoaded: '{n} models found',
+    modelSwitched: '{o} is no longer available, switched to {m} automatically',
     added: '{n} files added', bulkDone: 'Updated {n} files'
   }
 };
@@ -199,7 +201,7 @@ const DEFAULTS = {
   singleWord: false, silhouette: false, transparent: false, aiGen: true, custom: false, prohibited: false, seoName: false,
   aiModelName: '', customText: '', prohibitedText: '',
   titlePrefix: '', titleSuffix: '', kwFront: '', kwEnd: '',
-  concurrency: 2, model: 'gemini-2.5-flash', format: 'none'
+  concurrency: 2, model: 'gemini-flash-latest', format: 'none'
 };
 const PRESET_KEYS = ['mode', 'platform', 'titleMin', 'titleMax', 'kwMin', 'kwMax', 'descMin', 'descMax', 'generator', 'promptMin', 'promptMax', 'singleWord', 'silhouette', 'transparent', 'aiGen', 'custom', 'prohibited', 'seoName', 'aiModelName', 'customText', 'prohibitedText', 'titlePrefix', 'titleSuffix', 'kwFront', 'kwEnd', 'format'];
 const BUILTIN_PRESETS = {
@@ -553,9 +555,9 @@ async function gemini(parts, schema) {
       if (Date.now() - limitToastAt > 15000) { toast(t('allLimited', { s: Math.ceil(wait / 1000) })); limitToastAt = Date.now(); }
       await sleep(Math.min(wait, 5000)); continue;
     }
-    let res;
+    let res; const reqModel = S.model.trim();
     try {
-      res = await fetch(`${API}/models/${encodeURIComponent(S.model.trim())}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k.key }, body });
+      res = await fetch(`${API}/models/${encodeURIComponent(reqModel)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k.key }, body });
     } catch (e) {
       if (++fails > 4) throw new Error(navigator.onLine ? 'Network error' : t('offline'));
       await sleep(2000 * fails); continue;
@@ -574,9 +576,37 @@ async function gemini(parts, schema) {
     }
     if (res.status >= 500) { if (++fails > 4) throw new Error(msg); await sleep(3000 * fails); continue; }
     if (res.status === 403 || (res.status === 400 && /api key|API_KEY/i.test(msg))) { k.bad = true; k.status = 'bad'; toast(t('keyDisabled'), 'err'); renderKeys(); continue; }
-    if (res.status === 404) throw new Error(t('modelNotFound', { m: S.model }));
+    if (res.status === 404) {
+      if (S.model.trim() !== reqModel) continue; // another worker already switched
+      let fixed = false;
+      try { fixed = await autoFixModel(k.key); } catch {}
+      if (fixed) continue;
+      throw new Error(t('modelNotFound', { m: S.model }));
+    }
     throw new Error(msg);
   }
+}
+function bestModel(models) {
+  const ver = m => parseFloat((m.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1]) || 0;
+  const flash = models.filter(m => /flash/.test(m) && !/lite|image|tts|audio|live|thinking|exp|computer/.test(m));
+  const stable = flash.filter(m => !/preview/.test(m));
+  const pool = stable.length ? stable : flash.length ? flash : models;
+  return [...pool].sort((a, b) => ver(b) - ver(a) || a.length - b.length)[0];
+}
+let modelFix = null;
+async function autoFixModel(key) {
+  if (!modelFix) modelFix = (async () => {
+    const old = S.model;
+    const models = await listModels(key);
+    ls.set('sm_models', models);
+    $('#modelList').innerHTML = models.map(m => `<option value="${esc(m)}">`).join('');
+    const pick = bestModel(models);
+    if (!pick || pick === old) return false;
+    S.model = pick; saveSettings(); $('#modelInput').value = pick;
+    toast(t('modelSwitched', { o: old, m: pick }), 'ok', 6000);
+    return true;
+  })().finally(() => setTimeout(() => { modelFix = null; }, 3000));
+  return modelFix;
 }
 async function listModels(key) {
   const r = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
@@ -984,7 +1014,7 @@ function bind() {
       $('#modelList').innerHTML = models.map(m => `<option value="${esc(m)}">`).join('');
       ls.set('sm_models', models);
       if (!models.includes(S.model)) {
-        const pick = models.find(m => /^gemini-[\d.]+-flash$/.test(m)) || models.find(m => /flash/.test(m) && !/lite|preview|exp|thinking/.test(m)) || models.find(m => /flash/.test(m)) || models[0];
+        const pick = bestModel(models);
         S.model = pick; $('#modelInput').value = pick; saveSettings();
       }
       toast(t('modelsLoaded', { n: models.length }) + ' • ' + S.model, 'ok');
@@ -1110,7 +1140,7 @@ function bindPwa() {
 /* ================= Init ================= */
 async function init() {
   const models = ls.get('sm_models', []);
-  $('#modelList').innerHTML = (models.length ? models : ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']).map(m => `<option value="${esc(m)}">`).join('');
+  $('#modelList').innerHTML = (models.length ? models : ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.5-flash-lite']).map(m => `<option value="${esc(m)}">`).join('');
   try {
     const saved = await DB.all('workspace');
     state.items = saved.map(i => ({ ...i, st: Object.fromEntries(Object.entries(i.st || {}).map(([k, v]) => [k, ['processing', 'queued'].includes(v) ? 'ready' : v])) }));
