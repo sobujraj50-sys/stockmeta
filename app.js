@@ -109,6 +109,8 @@ const I18N = {
     photo: 'ছবি', vector: 'ভেক্টর', video: 'ভিডিও', csvName: 'CSV-তে ফাইলনেম',
     modelNotFound: 'মডেল পাওয়া যায়নি: {m}। "API Key" → Test করে অন্য মডেল বাছুন।',
     modelsLoaded: '{n}টি মডেল পাওয়া গেছে',
+    quotaSwitch: 'এই মডেলের আজকের ফ্রি লিমিট শেষ, {m} দিয়ে চালাচ্ছি…',
+    quotaDone: 'আজকের ফ্রি লিমিট সব মডেলে শেষ। {time}-এ আবার চালু হবে, অথবা আরেকটা API key যোগ করুন।',
     busySwitch: 'মডেলে এখন অনেক চাপ, এই ফাইলের জন্য {m} দিয়ে চেষ্টা করছি…',
     busyFail: 'Gemini-তে এখন অনেক চাপ। কিছুক্ষণ পর ↻ Retry Failed চাপুন।',
     modelSwitched: '{o} মডেল বন্ধ হয়ে গেছে, স্বয়ংক্রিয়ভাবে {m} ব্যবহার করা হচ্ছে',
@@ -184,6 +186,8 @@ const I18N = {
     photo: 'Photo', vector: 'Vector', video: 'Video', csvName: 'CSV filename',
     modelNotFound: 'Model not found: {m}. Open "API Keys" → Test and pick another model.',
     modelsLoaded: '{n} models found',
+    quotaSwitch: 'Today’s free limit for this model is used up, continuing with {m}…',
+    quotaDone: 'Today’s free limit is used up on all models. It resets at {time}, or add another API key.',
     busySwitch: 'Model is overloaded, trying {m} for this file…',
     busyFail: 'Gemini is overloaded right now. Press ↻ Retry Failed in a few minutes.',
     modelSwitched: '{o} is no longer available, switched to {m} automatically',
@@ -565,11 +569,21 @@ function seoScore(it) {
 
 /* ================= Gemini API ================= */
 const API = 'https://generativelanguage.googleapis.com/v1beta';
-function pickKey() {
+/* Daily free quota is counted per key AND per model, so remember which (key, model) pairs are used up. */
+const exKey = (k, m) => k.key.slice(-8) + '|' + m;
+function exMap() { const now = Date.now(); const m = ls.get('sm_ex', {}); for (const x in m) if (m[x] <= now) delete m[x]; return m; }
+const isEx = (k, model) => (exMap()[exKey(k, model)] || 0) > Date.now();
+function setEx(k, model, until) { const m = exMap(); m[exKey(k, model)] = until; ls.set('sm_ex', m); }
+function nextReset() { // free-tier daily quotas reset at midnight Pacific time (08:00 UTC in winter)
+  const d = new Date(); const r = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 8, 0, 0));
+  if (r <= d) r.setUTCDate(r.getUTCDate() + 1); return r;
+}
+const deadForAll = model => { const live = state.keys.filter(k => !k.bad); return live.length > 0 && live.every(k => isEx(k, model)); };
+function pickKey(model) {
   const n = state.keys.length; const now = Date.now();
   for (let i = 0; i < n; i++) {
     const k = state.keys[(state.keyIdx + i) % n];
-    if (!k.bad && k.coolUntil <= now) { state.keyIdx = (state.keyIdx + i + 1) % n; return k; }
+    if (!k.bad && k.coolUntil <= now && !isEx(k, model)) { state.keyIdx = (state.keyIdx + i + 1) % n; return k; }
   }
   return null;
 }
@@ -598,7 +612,16 @@ async function gemini(parts, schema) {
   while (true) {
     if (state.stop) throw new Error(t('stopped'));
     while (state.paused && !state.stop) await sleep(300);
-    const k = pickKey();
+    const want = override || S.model.trim();
+    if (deadForAll(want)) {
+      // today's free quota for this model is gone on every key: switch to another model (its quota is separate)
+      tried.add(want);
+      if (!ls.get('sm_models', []).length) { try { ls.set('sm_models', await listModels(state.keys.find(x => !x.bad).key)); } catch {} }
+      const alt = fallbackModel(tried);
+      if (alt) { override = alt; toastOnce('quota' + alt, t('quotaSwitch', { m: alt })); continue; }
+      throw new Error(t('quotaDone', { time: nextReset().toLocaleTimeString(S.lang === 'bn' ? 'bn-BD' : 'en-GB', { hour: 'numeric', minute: '2-digit' }) }));
+    }
+    const k = pickKey(want);
     if (!k) {
       const live = state.keys.filter(x => !x.bad);
       if (!live.length) throw new Error(t('noKey'));
@@ -622,8 +645,10 @@ async function gemini(parts, schema) {
     }
     const j = await res.json().catch(() => ({})); const msg = j.error?.message || res.statusText || ('HTTP ' + res.status);
     if (res.status === 429) {
-      const perDay = /per.?day|daily/i.test(msg);
-      k.coolUntil = Date.now() + (retryDelay(j) || (perDay ? 3600000 : 30000)); continue;
+      const d = retryDelay(j);
+      const perDay = /per.?day|daily|PerDay/i.test(msg + JSON.stringify(j.error?.details || ''));
+      if (perDay || d > 120000) { setEx(k, reqModel, d > 120000 ? Date.now() + d : nextReset().getTime()); continue; }
+      k.coolUntil = Date.now() + (d || 20000); continue;
     }
     if (res.status >= 500) {
       // overloaded ("high demand"): wait, and after 2 tries borrow another available model for this file
@@ -654,13 +679,15 @@ function bestModel(models) {
   const pool = stable.length ? stable : flash.length ? flash : models;
   return [...pool].sort((a, b) => ver(b) - ver(a) || a.length - b.length)[0];
 }
+const toastSeen = {};
+function toastOnce(id, msg) { if (Date.now() - (toastSeen[id] || 0) > 20000) { toastSeen[id] = Date.now(); toast(msg, '', 5000); } }
 function fallbackModel(tried) {
   const ver = m => parseFloat((m.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1]) || 0;
-  const all = ls.get('sm_models', []).filter(m => /flash/.test(m) && !/image|tts|audio|live|thinking|exp|computer/.test(m) && !tried.has(m));
+  const all = ls.get('sm_models', []).filter(m => /flash/.test(m) && !/image|tts|audio|live|thinking|exp|computer/.test(m) && !tried.has(m) && !deadForAll(m));
   const rank = m => (/lite/.test(m) ? 0 : 1000) + (/preview/.test(m) ? 0 : 100) + ver(m);
   const pick = all.sort((a, b) => rank(b) - rank(a))[0];
   if (pick) return pick;
-  return tried.size < 2 ? 'gemini-flash-latest' : '';
+  return tried.size < 2 && !tried.has('gemini-flash-latest') && !deadForAll('gemini-flash-latest') ? 'gemini-flash-latest' : '';
 }
 let modelFix = null;
 async function autoFixModel(key) {
@@ -1244,7 +1271,7 @@ function bindPwa() {
 }
 
 /* ================= Init ================= */
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.2.1';
 async function init() {
   const models = ls.get('sm_models', []);
   $('#modelList').innerHTML = (models.length ? models : ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.5-flash-lite']).map(m => `<option value="${esc(m)}">`).join('');
