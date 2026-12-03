@@ -50,6 +50,7 @@ const I18N = {
     descMin: 'Description সর্বনিম্ন শব্দ', descMax: 'Description সর্বোচ্চ শব্দ',
     promptSettings: 'Prompt সেটিংস', generator: 'কোন জেনারেটরের জন্য', promptMin: 'Prompt সর্বনিম্ন শব্দ', promptMax: 'Prompt সর্বোচ্চ শব্দ',
     settings: 'সেটিংস',
+    tgFast: '⚡ Fast mode', tgFastTip: 'Flash-Lite মডেল আর ছোট উত্তর, অনেক দ্রুত, লিমিটও বেশি। মান সামান্য কম হতে পারে।',
     tgSingle: 'Single word keywords', tgSingleTip: 'এক শব্দের keyword, কিন্তু close up / still life ভাঙবে না',
     tgSilhouette: 'Silhouette', tgSilhouetteTip: 'সিলুয়েট ছবির জন্য বিশেষ keyword',
     tgTransparent: 'Transparent background', tgTransparentTip: 'Isolated / PNG ছবির জন্য',
@@ -127,6 +128,7 @@ const I18N = {
     descMin: 'Min description words', descMax: 'Max description words',
     promptSettings: 'Prompt settings', generator: 'Target generator', promptMin: 'Min prompt words', promptMax: 'Max prompt words',
     settings: 'Settings',
+    tgFast: '⚡ Fast mode', tgFastTip: 'Flash-Lite model and shorter answers: much faster, higher free limits, slightly lower quality.',
     tgSingle: 'Single word keywords', tgSingleTip: 'Single words, but keeps close up / still life intact',
     tgSilhouette: 'Silhouette', tgSilhouetteTip: 'Adds silhouette-specific keywords',
     tgTransparent: 'Transparent background', tgTransparentTip: 'For isolated / PNG images',
@@ -240,12 +242,12 @@ const DEFAULTS = {
   lang: 'bn', theme: 'dark', mode: 'metadata', platform: 'adobe',
   titleMin: 8, titleMax: 15, kwMin: 35, kwMax: 49, descMin: 15, descMax: 30,
   generator: 'midjourney', promptMin: 40, promptMax: 80,
-  singleWord: false, silhouette: false, transparent: false, aiGen: true, custom: false, prohibited: false, seoName: false,
+  singleWord: false, silhouette: false, transparent: false, aiGen: true, custom: false, prohibited: false, seoName: false, fastMode: false,
   aiModelName: '', customText: '', prohibitedText: '',
   titlePrefix: '', titleSuffix: '', kwFront: '', kwEnd: '',
   concurrency: 2, model: 'gemini-flash-latest', format: 'none'
 };
-const PRESET_KEYS = ['mode', 'platform', 'titleMin', 'titleMax', 'kwMin', 'kwMax', 'descMin', 'descMax', 'generator', 'promptMin', 'promptMax', 'singleWord', 'silhouette', 'transparent', 'aiGen', 'custom', 'prohibited', 'seoName', 'aiModelName', 'customText', 'prohibitedText', 'titlePrefix', 'titleSuffix', 'kwFront', 'kwEnd', 'format'];
+const PRESET_KEYS = ['mode', 'platform', 'titleMin', 'titleMax', 'kwMin', 'kwMax', 'descMin', 'descMax', 'generator', 'promptMin', 'promptMax', 'singleWord', 'silhouette', 'transparent', 'aiGen', 'custom', 'prohibited', 'seoName', 'fastMode', 'aiModelName', 'customText', 'prohibitedText', 'titlePrefix', 'titleSuffix', 'kwFront', 'kwEnd', 'format'];
 const BUILTIN_PRESETS = {
   'AI Photos (Adobe)': { platform: 'adobe', titleMin: 8, titleMax: 15, kwMin: 35, kwMax: 49, aiGen: true, transparent: false, silhouette: false, singleWord: false, format: 'none' },
   'Vector Icons': { platform: 'adobe', titleMin: 5, titleMax: 12, kwMin: 25, kwMax: 40, aiGen: true, transparent: false, format: 'eps' },
@@ -255,7 +257,7 @@ const BUILTIN_PRESETS = {
 
 const SLIDERS = [['titleMin', 3, 30], ['titleMax', 3, 30], ['kwMin', 5, 50], ['kwMax', 5, 50], ['descMin', 5, 60], ['descMax', 5, 60]];
 const PSLIDERS = [['promptMin', 10, 150], ['promptMax', 10, 200]];
-const TOGGLES = [['singleWord', 'tgSingle'], ['silhouette', 'tgSilhouette'], ['transparent', 'tgTransparent'], ['aiGen', 'tgAi'], ['custom', 'tgCustom'], ['prohibited', 'tgProhibited'], ['seoName', 'tgSeoName']];
+const TOGGLES = [['fastMode', 'tgFast'], ['singleWord', 'tgSingle'], ['silhouette', 'tgSilhouette'], ['transparent', 'tgTransparent'], ['aiGen', 'tgAi'], ['custom', 'tgCustom'], ['prohibited', 'tgProhibited'], ['seoName', 'tgSeoName']];
 
 /* ================= State ================= */
 let S = Object.assign({}, DEFAULTS, ls.get('sm_settings', {}));
@@ -386,7 +388,7 @@ async function prepare(it) {
   } else {
     const im = await loadImg(it.file);
     it.dims = [im.naturalWidth || 1024, im.naturalHeight || 1024];
-    it.prepared = [{ inlineData: { mimeType: 'image/jpeg', data: b64(drawScaled(im, im.naturalWidth, im.naturalHeight, 1024)) } }];
+    it.prepared = [{ inlineData: { mimeType: 'image/jpeg', data: b64(drawScaled(im, im.naturalWidth, im.naturalHeight, S.fastMode ? 768 : 1024)) } }];
   }
   return it.prepared;
 }
@@ -417,7 +419,7 @@ TITLE
 - Prefer plain search words over flowery adjectives ("orange crochet doily" not "vibrant terracotta colored doily").
 
 DESCRIPTION
-- ${dMin}-${dMax} words, one or two natural sentences that expand the title with details, setting and possible uses. Include the main keywords naturally.
+${S.fastMode && !p.hasDesc ? '- One short sentence (about 10 words).' : `- ${dMin}-${dMax} words, one or two natural sentences that expand the title with details, setting and possible uses. Include the main keywords naturally.`}
 
 KEYWORDS
 - Between ${kwMin} and ${kwMax} keywords, lowercase, ordered by importance (the first 10 carry the most weight):
@@ -441,7 +443,7 @@ CATEGORY
 - adobeCategory: the single best Adobe Stock category number: ${ADOBE_CATS.map((c, i) => `${i + 1}=${c}`).join(', ')}.
   Guidance: crafts/handmade/DIY/toys/games → 9; home interiors and everyday life → 12; flowers/plants → 14; textures, patterns, backgrounds, icons, design elements → 8; holidays/religion/festivals → 15; health/medicine/lab → 16.
 - shutterstockCategory: exactly one of: ${SS_CATS.join(', ')}.`);
-  if (S.aiGen) L.push('\nPROMPT\n- prompt: a 30-60 word text-to-image prompt that would recreate this image (no artist or brand names).');
+  if (S.aiGen && (!S.fastMode || S.platform === 'freepik')) L.push('\nPROMPT\n- prompt: a 30-60 word text-to-image prompt that would recreate this image (no artist or brand names).');
   if (S.custom && S.customText.trim()) L.push('\nEXTRA INSTRUCTIONS FROM THE USER (follow them unless they break the rules above):\n' + S.customText.trim());
   const banned = blockedWords();
   if (banned.length) L.push('\nNever use these words anywhere: ' + banned.slice(0, 200).join(', '));
@@ -473,7 +475,7 @@ function metaSchema() {
     adobeCategory: { type: 'INTEGER' }, shutterstockCategory: { type: 'STRING' }
   };
   const req = ['title', 'description', 'keywords', 'adobeCategory', 'shutterstockCategory'];
-  if (S.aiGen) { props.prompt = { type: 'STRING' }; req.push('prompt'); }
+  if (S.aiGen && (!S.fastMode || S.platform === 'freepik')) { props.prompt = { type: 'STRING' }; req.push('prompt'); }
   return { type: 'OBJECT', properties: props, required: req, propertyOrdering: req };
 }
 const PROMPT_SCHEMA = { type: 'OBJECT', properties: { prompt: { type: 'STRING' }, negativePrompt: { type: 'STRING' } }, required: ['prompt', 'negativePrompt'] };
@@ -569,6 +571,14 @@ function seoScore(it) {
 
 /* ================= Gemini API ================= */
 const API = 'https://generativelanguage.googleapis.com/v1beta';
+function liteModel() {
+  const ver = m => parseFloat((m.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1]) || 0;
+  const lites = ls.get('sm_models', []).filter(m => /flash-lite/.test(m) && !/image|tts|audio|live/.test(m) && !deadForAll(m));
+  const stable = lites.filter(m => !/preview/.test(m));
+  const pool = stable.length ? stable : lites;
+  return pool.sort((a, b) => ver(b) - ver(a))[0] || 'gemini-3.1-flash-lite';
+}
+const activeModel = () => (S.fastMode ? liteModel() : S.model.trim());
 /* Daily free quota is counted per key AND per model, so remember which (key, model) pairs are used up. */
 const exKey = (k, m) => k.key.slice(-8) + '|' + m;
 function exMap() { const now = Date.now(); const m = ls.get('sm_ex', {}); for (const x in m) if (m[x] <= now) delete m[x]; return m; }
@@ -612,7 +622,7 @@ async function gemini(parts, schema) {
   while (true) {
     if (state.stop) throw new Error(t('stopped'));
     while (state.paused && !state.stop) await sleep(300);
-    const want = override || S.model.trim();
+    const want = override || activeModel();
     if (deadForAll(want)) {
       // today's free quota for this model is gone on every key: switch to another model (its quota is separate)
       tried.add(want);
@@ -629,7 +639,7 @@ async function gemini(parts, schema) {
       if (Date.now() - limitToastAt > 15000) { toast(t('allLimited', { s: Math.ceil(wait / 1000) })); limitToastAt = Date.now(); }
       await sleep(Math.min(wait, 5000)); continue;
     }
-    let res; const reqModel = override || S.model.trim();
+    let res; const reqModel = override || activeModel();
     try {
       res = await fetch(`${API}/models/${encodeURIComponent(reqModel)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k.key }, body: bodyFor(reqModel) });
     } catch (e) {
@@ -662,6 +672,7 @@ async function gemini(parts, schema) {
     }
     if (res.status === 403 || (res.status === 400 && /api key|API_KEY/i.test(msg))) { k.bad = true; k.status = 'bad'; toast(t('keyDisabled'), 'err'); renderKeys(); continue; }
     if (res.status === 404) {
+      if (override || S.fastMode) { tried.add(reqModel); const alt = fallbackModel(tried); if (alt) { override = alt; continue; } throw new Error(t('modelNotFound', { m: reqModel })); }
       if (S.model.trim() !== reqModel) continue; // another worker already switched
       let fixed = false;
       try { fixed = await autoFixModel(k.key); } catch {}
@@ -1271,7 +1282,7 @@ function bindPwa() {
 }
 
 /* ================= Init ================= */
-const APP_VERSION = '1.2.1';
+const APP_VERSION = '1.3.0';
 async function init() {
   const models = ls.get('sm_models', []);
   $('#modelList').innerHTML = (models.length ? models : ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.5-flash-lite']).map(m => `<option value="${esc(m)}">`).join('');
