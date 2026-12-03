@@ -93,7 +93,7 @@ const I18N = {
     noFile: 'মূল ফাইল নেই (ইতিহাস থেকে লোড করা)',
     keysTitle: 'Gemini API Keys',
     keysHelp: 'Key শুধু আপনার ব্রাউজারে সেভ থাকে। একাধিক key দিলে একটার লিমিট শেষ হলে স্বয়ংক্রিয়ভাবে পরেরটা ব্যবহার হবে।',
-    keyPh: 'AIza… key পেস্ট করুন', addKey: 'যোগ করুন', testKeys: 'Key টেস্ট করুন', getKey: 'ফ্রি key কোথায় পাবেন? ↗',
+    keyPh: 'AQ.… বা AIza… key পেস্ট করুন', addKey: 'যোগ করুন', testKeys: 'Key টেস্ট করুন', getKey: 'ফ্রি key কোথায় পাবেন? ↗',
     keyOk: '✓ কাজ করছে', keyBad: '✕ কাজ করছে না', keyTesting: 'টেস্ট হচ্ছে…', keyDup: 'এই key আগেই আছে', keyInvalid: 'Key-টা ঠিক মনে হচ্ছে না',
     historyTitle: 'আগের ব্যাচ', historyEmpty: 'এখনো কোনো ব্যাচ নেই', open: 'খুলুন', del: 'মুছুন', filesN: 'টি ফাইল',
     loadedHistory: 'ইতিহাস থেকে লোড হয়েছে। মূল ফাইল নেই, তাই Regenerate কাজ করবে না, তবে এডিট ও CSV ডাউনলোড করা যাবে।',
@@ -175,7 +175,7 @@ const I18N = {
     noFile: 'Original file missing (loaded from history)',
     keysTitle: 'Gemini API Keys',
     keysHelp: 'Keys are stored only in your browser. Add several keys and the app switches automatically when one hits its limit.',
-    keyPh: 'Paste an AIza… key', addKey: 'Add', testKeys: 'Test keys', getKey: 'Get a free key ↗',
+    keyPh: 'Paste an AQ.… or AIza… key', addKey: 'Add', testKeys: 'Test keys', getKey: 'Get a free key ↗',
     keyOk: '✓ Working', keyBad: '✕ Not working', keyTesting: 'Testing…', keyDup: 'This key is already added', keyInvalid: 'That does not look like a key',
     historyTitle: 'Previous batches', historyEmpty: 'No batches yet', open: 'Open', del: 'Delete', filesN: ' files',
     loadedHistory: 'Loaded from history. Original files are not stored, so Regenerate is unavailable, but you can edit and export.',
@@ -739,7 +739,7 @@ async function gemini(parts, schema) {
     const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), /lite/.test(reqModel) ? 20000 : 40000);
     let res;
     try {
-      res = await fetch(`${API}/models/${encodeURIComponent(reqModel)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k.key }, body: bodyFor(reqModel), signal: ctrl.signal });
+      res = await keyFetch(`${API}/models/${encodeURIComponent(reqModel)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: bodyFor(reqModel), signal: ctrl.signal }, k.key);
     } catch (e) {
       clearTimeout(tm);
       if (state.stop) throw new Error(t('stopped'));
@@ -765,7 +765,7 @@ async function gemini(parts, schema) {
       continue; // the loop picks another key or another model immediately
     }
     if (res.status >= 500) { tried.add(reqModel); coolModel(reqModel, 30000); continue; } // overloaded: move on at once, others skip it for 30s
-    if (res.status === 403 || (res.status === 400 && /api key|API_KEY/i.test(msg))) { k.bad = true; k.status = 'bad'; toast(t('keyDisabled'), 'err'); renderKeys(); continue; }
+    if (res.status === 401 || res.status === 403 || (res.status === 400 && /api key|API_KEY/i.test(msg))) { k.bad = true; k.status = 'bad'; toast(t('keyDisabled'), 'err'); renderKeys(); continue; }
     if (res.status === 404) {
       if (!override && !S.fastMode && S.model.trim() === reqModel) { try { if (await autoFixModel(k.key)) continue; } catch {} }
       tried.add(reqModel); setEx(k, reqModel, Date.now() + 86400000); continue;
@@ -807,8 +807,22 @@ async function autoFixModel(key) {
   })().finally(() => setTimeout(() => { modelFix = null; }, 3000));
   return modelFix;
 }
+const viaQuery = new Set(JSON.parse(localStorage.getItem('sm_kq') || '[]'));
+function authFetch(url, opts, key) {
+  if (viaQuery.has(key.slice(-8))) return fetch(url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key), opts);
+  return fetch(url, { ...opts, headers: { ...(opts.headers || {}), 'x-goog-api-key': key } });
+}
+async function keyFetch(url, opts, key) {
+  // new "AQ." auth keys are sometimes rejected in the header (401); retry once with ?key= and remember it
+  let r = await authFetch(url, opts, key);
+  if (r.status === 401 && !viaQuery.has(key.slice(-8))) {
+    viaQuery.add(key.slice(-8)); try { localStorage.setItem('sm_kq', JSON.stringify([...viaQuery])); } catch {}
+    r = await authFetch(url, opts, key);
+  }
+  return r;
+}
 async function listModels(key) {
-  const r = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
+  const r = await keyFetch(`${API}/models?pageSize=200`, {}, key);
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error?.message || 'HTTP ' + r.status);
   const j = await r.json();
   return (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name) && !/embedding|tts|image-generation|audio|live/i.test(m.name)).map(m => m.name.replace('models/', ''));
@@ -1253,7 +1267,7 @@ function bind() {
   const addKey = () => {
     const vals = splitList($('#keyInput').value.replace(/\s+/g, ','));
     for (const v of vals) {
-      if (!/^[A-Za-z0-9_\-]{30,60}$/.test(v)) { toast(t('keyInvalid'), 'err'); continue; }
+      if (!/^[A-Za-z0-9_.\-]{30,200}$/.test(v)) { toast(t('keyInvalid'), 'err'); continue; }
       if (state.keys.some(k => k.key === v)) { toast(t('keyDup')); continue; }
       state.keys.push({ key: v, bad: false, coolUntil: 0, status: '' });
     }
@@ -1405,7 +1419,7 @@ function bindPwa() {
 }
 
 /* ================= Init ================= */
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.0.1';
 async function init() {
   const models = ls.get('sm_models', []);
   $('#modelList').innerHTML = (models.length ? models : ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.5-flash-lite']).map(m => `<option value="${esc(m)}">`).join('');
