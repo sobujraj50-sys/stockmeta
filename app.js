@@ -1160,6 +1160,7 @@ function bindPwa() {
 }
 
 /* ================= Init ================= */
+const APP_VERSION = '1.0.3';
 async function init() {
   const models = ls.get('sm_models', []);
   $('#modelList').innerHTML = (models.length ? models : ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.5-flash-lite']).map(m => `<option value="${esc(m)}">`).join('');
@@ -1168,6 +1169,7 @@ async function init() {
     state.items = saved.map(i => ({ ...i, st: Object.fromEntries(Object.entries(i.st || {}).map(([k, v]) => [k, ['processing', 'queued'].includes(v) ? 'ready' : v])) }));
   } catch {}
   renderAll(); bind(); bindPwa();
+  const vEl = document.createElement('div'); vEl.className = 'hint'; vEl.style.marginTop = '8px'; vEl.textContent = 'StockMeta v' + APP_VERSION; $('#sidebar').appendChild(vEl);
   if (!state.keys.length && !ls.get('sm_welcomed', false)) { openModal('welcomeModal'); ls.set('sm_welcomed', true); }
 }
 document.addEventListener('DOMContentLoaded', init);
