@@ -32,6 +32,7 @@ const ICONS = {
   copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
   trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
   save: '<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8M7 21v-7h10v7"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
   tag: '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'
 };
 const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`;
@@ -40,7 +41,7 @@ function applyIcons(root = document) { root.querySelectorAll('i[data-icon]').for
 /* ================= i18n ================= */
 const I18N = {
   bn: {
-    tipTitle: 'Title-এ কতগুলো শব্দ থাকবে', tipKw: 'কতগুলো keyword বানাবে (Adobe সর্বোচ্চ ৪৯)', tipDesc: 'Description-এ কতগুলো শব্দ থাকবে', tipConc: 'একসাথে কয়টা ফাইল পাঠাবে। ফ্রি key-তে ১–২ রাখুন', tipPrompt: 'Prompt কত লম্বা হবে',
+    tipTitle: 'Title-এ কতগুলো শব্দ থাকবে', tipKw: 'কতগুলো keyword বানাবে (Adobe সর্বোচ্চ ৪৯)', tipDesc: 'Description-এ কতগুলো শব্দ থাকবে', tipConc: 'একসাথে কয়টা ফাইল পাঠাবে (১–১০)। লিমিটে আটকালে অ্যাপ নিজেই অন্য মডেলে যাবে', tipPrompt: 'Prompt কত লম্বা হবে',
     tutorial: 'টিউটোরিয়াল', modeSelection: 'মোড নির্বাচন', settingsUp: 'সেটিংস', platforms: 'প্ল্যাটফর্ম', privacyTitle: 'প্রাইভেসি স্টেটমেন্ট',
     unlimited: 'এক ক্লিকে যত খুশি ফাইল প্রসেস করুন', generatedData: 'Generated Data', successUp: 'সফল', processingUp: 'চলছে', failedUp: 'ব্যর্থ',
     bulkEdit: 'Bulk edit', imagePreview: 'প্রিভিউ', generatedMeta: 'Generated Metadata', filename: 'Filename', readyProc: 'প্রসেসের জন্য প্রস্তুত',
@@ -51,6 +52,10 @@ const I18N = {
     promptSettings: 'Prompt সেটিংস', generator: 'কোন জেনারেটরের জন্য', promptMin: 'Prompt সর্বনিম্ন শব্দ', promptMax: 'Prompt সর্বোচ্চ শব্দ',
     settings: 'সেটিংস',
     tgFast: '⚡ Fast mode', tgFastTip: 'Flash-Lite মডেল আর ছোট উত্তর, অনেক দ্রুত, লিমিটও বেশি। মান সামান্য কম হতে পারে।',
+    tgWhite: 'White background', tgWhiteTip: 'সাদা ব্যাকগ্রাউন্ডে আলাদা করা (isolated) ছবির জন্য',
+    pairedN: '{n}টি ভেক্টর প্রিভিউর সাথে জোড়া লেগেছে', dupSkipped: '{n}টি একই ফাইল আগেই আছে, বাদ দেওয়া হলো',
+    epsNoPreview: 'কিছু EPS/AI ফাইলের সাথে একই নামের JPG নেই। ভালো ফলাফলের জন্য design.eps-এর সাথে design.jpg একসাথে দিন।',
+    noPreview: 'প্রিভিউ নেই', undo: 'আগের অবস্থায় ফেরান', usageToday: 'আজ: {n} অনুরোধ',
     tgSingle: 'Single word keywords', tgSingleTip: 'এক শব্দের keyword, কিন্তু close up / still life ভাঙবে না',
     tgSilhouette: 'Silhouette', tgSilhouetteTip: 'সিলুয়েট ছবির জন্য বিশেষ keyword',
     tgTransparent: 'Transparent background', tgTransparentTip: 'Isolated / PNG ছবির জন্য',
@@ -67,7 +72,7 @@ const I18N = {
     advanced: 'অ্যাডভান্সড', concurrency: 'একসাথে কয়টা প্রসেস', model: 'Gemini মডেল',
     privacy: 'আপনার ফাইল শুধু metadata বানাতে Google Gemini-তে পাঠানো হয়। আমাদের কোনো সার্ভার নেই, API key ও সব ডেটা আপনার ব্রাউজারেই থাকে।',
     chooseFiles: 'ফাইল বেছে নিন', images: 'ছবি', vectors: 'ভেক্টর', videos: 'ভিডিও',
-    dropHint: 'অথবা এখানে ড্র্যাগ-ড্রপ করুন • একসাথে যত খুশি ফাইল • ভেক্টরের জন্য JPG/PNG প্রিভিউ দিন',
+    dropHint: 'অথবা এখানে ড্র্যাগ-ড্রপ করুন • ভেক্টর: design.eps আর design.jpg একসাথে দিন',
     processAll: 'Process All', pause: 'Pause', resume: 'Resume', stop: 'Stop', retryFailed: 'Retry Failed',
     downloadCsv: 'CSV', zipAll: 'ZIP (সব প্ল্যাটফর্ম)', includeFiles: 'রিনেম করা ফাইলসহ', clearAll: 'Clear All',
     success: 'সফল', processing: 'চলছে', failed: 'ব্যর্থ', total: 'মোট', ready: 'প্রস্তুত', queued: 'লাইনে আছে', done: 'সম্পন্ন',
@@ -110,7 +115,7 @@ const I18N = {
     photo: 'ছবি', vector: 'ভেক্টর', video: 'ভিডিও', csvName: 'CSV-তে ফাইলনেম',
     modelNotFound: 'মডেল পাওয়া যায়নি: {m}। "API Key" → Test করে অন্য মডেল বাছুন।',
     modelsLoaded: '{n}টি মডেল পাওয়া গেছে',
-    quotaSwitch: 'এই মডেলের আজকের ফ্রি লিমিট শেষ, {m} দিয়ে চালাচ্ছি…',
+    quotaSwitch: 'আগের মডেল ব্যস্ত বা লিমিটে, {m} দিয়ে চালাচ্ছি…',
     quotaDone: 'আজকের ফ্রি লিমিট সব মডেলে শেষ। {time}-এ আবার চালু হবে, অথবা আরেকটা API key যোগ করুন।',
     busySwitch: 'মডেলে এখন অনেক চাপ, এই ফাইলের জন্য {m} দিয়ে চেষ্টা করছি…',
     busyFail: 'Gemini-তে এখন অনেক চাপ। কিছুক্ষণ পর ↻ Retry Failed চাপুন।',
@@ -118,7 +123,7 @@ const I18N = {
     added: '{n}টি ফাইল যোগ হয়েছে', bulkDone: '{n}টি ফাইলে আপডেট হয়েছে'
   },
   en: {
-    tipTitle: 'How many words in the title', tipKw: 'How many keywords (Adobe max 49)', tipDesc: 'How many words in the description', tipConc: 'Files sent at the same time. Keep 1–2 on a free key', tipPrompt: 'Prompt length',
+    tipTitle: 'How many words in the title', tipKw: 'How many keywords (Adobe max 49)', tipDesc: 'How many words in the description', tipConc: 'Files sent at the same time (1–10). The app switches models automatically on limits', tipPrompt: 'Prompt length',
     tutorial: 'Tutorial', modeSelection: 'Mode Selection', settingsUp: 'SETTINGS', platforms: 'PLATFORMS', privacyTitle: 'Privacy Statement',
     unlimited: 'Process unlimited files in a single action', generatedData: 'Generated Data', successUp: 'SUCCESS', processingUp: 'PROCESSING', failedUp: 'FAILED',
     bulkEdit: 'Bulk edit', imagePreview: 'Image Preview', generatedMeta: 'Generated Metadata', filename: 'Filename', readyProc: 'Ready to process',
@@ -129,6 +134,10 @@ const I18N = {
     promptSettings: 'Prompt settings', generator: 'Target generator', promptMin: 'Min prompt words', promptMax: 'Max prompt words',
     settings: 'Settings',
     tgFast: '⚡ Fast mode', tgFastTip: 'Flash-Lite model and shorter answers: much faster, higher free limits, slightly lower quality.',
+    tgWhite: 'White background', tgWhiteTip: 'For subjects isolated on a white background',
+    pairedN: '{n} vectors paired with previews', dupSkipped: '{n} identical files were already added and skipped',
+    epsNoPreview: 'Some EPS/AI files have no JPG with the same name. For best results add design.jpg together with design.eps.',
+    noPreview: 'no preview', undo: 'Undo', usageToday: 'Today: {n} requests',
     tgSingle: 'Single word keywords', tgSingleTip: 'Single words, but keeps close up / still life intact',
     tgSilhouette: 'Silhouette', tgSilhouetteTip: 'Adds silhouette-specific keywords',
     tgTransparent: 'Transparent background', tgTransparentTip: 'For isolated / PNG images',
@@ -188,7 +197,7 @@ const I18N = {
     photo: 'Photo', vector: 'Vector', video: 'Video', csvName: 'CSV filename',
     modelNotFound: 'Model not found: {m}. Open "API Keys" → Test and pick another model.',
     modelsLoaded: '{n} models found',
-    quotaSwitch: 'Today’s free limit for this model is used up, continuing with {m}…',
+    quotaSwitch: 'Previous model busy or limited, continuing with {m}…',
     quotaDone: 'Today’s free limit is used up on all models. It resets at {time}, or add another API key.',
     busySwitch: 'Model is overloaded, trying {m} for this file…',
     busyFail: 'Gemini is overloaded right now. Press ↻ Retry Failed in a few minutes.',
@@ -242,12 +251,12 @@ const DEFAULTS = {
   lang: 'bn', theme: 'dark', mode: 'metadata', platform: 'adobe',
   titleMin: 8, titleMax: 15, kwMin: 35, kwMax: 49, descMin: 15, descMax: 30,
   generator: 'midjourney', promptMin: 40, promptMax: 80,
-  singleWord: false, silhouette: false, transparent: false, aiGen: true, custom: false, prohibited: false, seoName: false, fastMode: false,
+  singleWord: false, silhouette: false, transparent: false, aiGen: true, custom: false, prohibited: false, seoName: false, fastMode: true, whiteBg: false,
   aiModelName: '', customText: '', prohibitedText: '',
   titlePrefix: '', titleSuffix: '', kwFront: '', kwEnd: '',
-  concurrency: 2, model: 'gemini-flash-latest', format: 'none'
+  concurrency: 5, model: 'gemini-flash-latest', format: 'none'
 };
-const PRESET_KEYS = ['mode', 'platform', 'titleMin', 'titleMax', 'kwMin', 'kwMax', 'descMin', 'descMax', 'generator', 'promptMin', 'promptMax', 'singleWord', 'silhouette', 'transparent', 'aiGen', 'custom', 'prohibited', 'seoName', 'fastMode', 'aiModelName', 'customText', 'prohibitedText', 'titlePrefix', 'titleSuffix', 'kwFront', 'kwEnd', 'format'];
+const PRESET_KEYS = ['mode', 'platform', 'titleMin', 'titleMax', 'kwMin', 'kwMax', 'descMin', 'descMax', 'generator', 'promptMin', 'promptMax', 'singleWord', 'silhouette', 'transparent', 'whiteBg', 'aiGen', 'custom', 'prohibited', 'seoName', 'fastMode', 'aiModelName', 'customText', 'prohibitedText', 'titlePrefix', 'titleSuffix', 'kwFront', 'kwEnd', 'format'];
 const BUILTIN_PRESETS = {
   'AI Photos (Adobe)': { platform: 'adobe', titleMin: 8, titleMax: 15, kwMin: 35, kwMax: 49, aiGen: true, transparent: false, silhouette: false, singleWord: false, format: 'none' },
   'Vector Icons': { platform: 'adobe', titleMin: 5, titleMax: 12, kwMin: 25, kwMax: 40, aiGen: true, transparent: false, format: 'eps' },
@@ -257,10 +266,11 @@ const BUILTIN_PRESETS = {
 
 const SLIDERS = [['titleMin', 3, 30], ['titleMax', 3, 30], ['kwMin', 5, 50], ['kwMax', 5, 50], ['descMin', 5, 60], ['descMax', 5, 60]];
 const PSLIDERS = [['promptMin', 10, 150], ['promptMax', 10, 200]];
-const TOGGLES = [['fastMode', 'tgFast'], ['singleWord', 'tgSingle'], ['silhouette', 'tgSilhouette'], ['transparent', 'tgTransparent'], ['aiGen', 'tgAi'], ['custom', 'tgCustom'], ['prohibited', 'tgProhibited'], ['seoName', 'tgSeoName']];
+const TOGGLES = [['fastMode', 'tgFast'], ['singleWord', 'tgSingle'], ['silhouette', 'tgSilhouette'], ['transparent', 'tgTransparent'], ['whiteBg', 'tgWhite'], ['aiGen', 'tgAi'], ['custom', 'tgCustom'], ['prohibited', 'tgProhibited'], ['seoName', 'tgSeoName']];
 
 /* ================= State ================= */
 let S = Object.assign({}, DEFAULTS, ls.get('sm_settings', {}));
+if (ls.get('sm_ver', 0) < 140) { S.fastMode = true; S.concurrency = Math.max(S.concurrency || 0, 5); ls.set('sm_ver', 140); ls.set('sm_settings', S); }
 const saveSettings = () => ls.set('sm_settings', S);
 const state = {
   items: [], keys: ls.get('sm_keys', []).map(k => ({ key: k, bad: false, coolUntil: 0, status: '' })),
@@ -323,9 +333,9 @@ function slugify(s, max = 60) {
 }
 const splitName = n => { const i = n.lastIndexOf('.'); return i > 0 ? [n.slice(0, i), n.slice(i + 1)] : [n, '']; };
 function outName(it) {
-  let [base, ext] = splitName(it.name);
+  let [base, ext] = splitName(it.vectorName || it.name);
   if (S.seoName && it.title) base = slugify(it.title) + '-' + it.id.slice(0, 4);
-  if (it.kind === 'vector' && S.format !== 'none') ext = S.format;
+  if (it.kind === 'vector' && !it.vectorName && S.format !== 'none') ext = S.format;
   return ext ? base + '.' + ext : base;
 }
 
@@ -365,9 +375,15 @@ async function videoFrames(file, positions = [0.15, 0.5, 0.85], max = 768) {
 }
 const b64 = c => c.toDataURL('image/jpeg', 0.85).split(',')[1];
 
+const VEC_RE = /\.(eps|ai)$/i;
+function placeholderThumb(label) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="100%" height="100%" fill="#1f2937"/><text x="50%" y="54%" font-family="Arial" font-size="56" font-weight="700" fill="#f59e0b" text-anchor="middle">${label}</text></svg>`;
+  return 'data:image/svg+xml;base64,' + btoa(svg);
+}
 async function makeThumb(it) {
   try {
-    if (it.kind === 'video') {
+    if (it.epsOnly) { it.thumb = placeholderThumb(splitName(it.name)[1].toUpperCase() || 'EPS'); }
+    else if (it.kind === 'video') {
       const r = await videoFrames(it.file, [0.3], 320);
       it.thumb = r.canvases[0].toDataURL('image/jpeg', 0.75); it.dims = [r.w, r.h];
     } else {
@@ -378,9 +394,25 @@ async function makeThumb(it) {
   } catch (e) { it.thumb = ''; }
   updateCard(it); persist(it);
 }
+async function vectorText(file) {
+  // Vector files without a preview: read the embedded document info (title, creator, text) from the file header
+  const head = await file.slice(0, 400000).text();
+  const pick = re => (head.match(re) || [])[1] || '';
+  const info = [
+    pick(/%%Title:\s*\(?([^\r\n)]+)/), pick(/\/Title\s*\(([^)]{2,200})\)/), pick(/<dc:title>[\s\S]*?<rdf:li[^>]*>([^<]+)</),
+    pick(/<dc:description>[\s\S]*?<rdf:li[^>]*>([^<]+)</), pick(/<dc:subject>([\s\S]*?)<\/dc:subject>/).replace(/<[^>]+>/g, ' ')
+  ].map(x => x.trim()).filter(Boolean);
+  const words = [...new Set((head.match(/\(([A-Za-z][A-Za-z ]{3,40})\)\s*Tj/g) || []).map(x => x.slice(1, x.indexOf(')'))))].slice(0, 30);
+  return [...info, ...words].join(' | ').slice(0, 1500);
+}
 async function prepare(it) {
   if (it.prepared) return it.prepared;
   if (!it.file) throw new Error(t('noFile'));
+  if (it.epsOnly) {
+    const txt = await vectorText(it.file);
+    it.prepared = [{ text: `NO PREVIEW IMAGE AVAILABLE. This is a vector file named "${it.name}". Embedded document info: ${txt || '(none)'}. Base the metadata on the file name and this info only; stay generic where unsure.` }];
+    return it.prepared;
+  }
   if (it.kind === 'video') {
     const r = await videoFrames(it.file);
     it.prepared = r.canvases.map(c => ({ inlineData: { mimeType: 'image/jpeg', data: b64(c) } }));
@@ -437,6 +469,7 @@ KEYWORDS
   if (it.kind === 'vector') L.push('- This is a vector: include "vector" and "illustration" (plus "icon", "flat design", "line art" etc. only if they apply). The title may end with "vector illustration" if natural.');
   if (it.kind === 'video') L.push('- This is a video: describe motion in the title (e.g. "slow motion", "time lapse", "aerial drone shot" only if true). Include "video", "footage" keywords.');
   if (S.silhouette) L.push('- The image is a SILHOUETTE: mention "silhouette" in the title and include keywords like silhouette, shape, outline, shadow, backlit where appropriate.');
+  if (S.whiteBg) L.push('- The subject is ISOLATED on a plain WHITE background: end the title with "isolated on white background" and include keywords: isolated, white background, cut out, design element.');
   if (S.transparent) L.push('- The subject is ISOLATED on a transparent background (PNG): end the title with "isolated on transparent background" and include keywords: isolated, transparent background, cut out, png, design element.');
   L.push(`
 CATEGORY
@@ -539,15 +572,58 @@ function cleanTitle(s) {
   if (tl.length > max) { tl = tl.slice(0, max); tl = tl.slice(0, tl.lastIndexOf(' ') > 20 ? tl.lastIndexOf(' ') : max).replace(/[,\s-]+$/, ''); }
   return tl.charAt(0).toUpperCase() + tl.slice(1);
 }
+const CAT_RULES = [ // keyword → Adobe category, used only when the AI gives no valid category
+  [1, /\b(animal|dog|cat|bird|wildlife|pet|horse|fish|insect|butterfly|lion|tiger|cow)\b/], [4, /\b(drink|coffee|tea|juice|cocktail|wine|beer|beverage|smoothie)\b/],
+  [7, /\b(food|meal|dish|fruit|vegetable|cake|bread|dessert|cooking|kitchen|snack|pizza)\b/], [14, /\b(flower|plant|leaf|leaves|tree|floral|botanical|garden|rose|succulent)\b/],
+  [11, /\b(landscape|mountain|beach|sea|ocean|sunset|sunrise|forest|lake|river|valley|desert|sky)\b/], [2, /\b(building|architecture|house|interior|skyscraper|bridge|room|facade)\b/],
+  [3, /\b(business|office|finance|money|meeting|corporate|marketing|startup|economy)\b/], [19, /\b(technology|computer|digital|ai|robot|smartphone|laptop|data|network|cyber)\b/],
+  [16, /\b(science|laboratory|medical|medicine|health|doctor|dna|microscope|chemistry)\b/], [18, /\b(sport|football|soccer|cricket|fitness|gym|running|yoga|ball)\b/],
+  [20, /\b(car|vehicle|transport|train|airplane|plane|bus|truck|bicycle|ship|boat)\b/], [21, /\b(travel|tourism|vacation|landmark|city|holiday trip|adventure)\b/],
+  [15, /\b(religion|religious|eid|ramadan|christmas|diwali|halloween|easter|culture|tradition|festival|holiday|celebration|wedding|mosque|church|temple|new year)\b/], [13, /\b(people|person|man|woman|child|family|portrait|girl|boy|team)\b/],
+  [5, /\b(environment|ecology|climate|recycling|sustainable|pollution|renewable|green energy)\b/], [6, /\b(emotion|happiness|love|stress|calm|mood|feeling|loneliness)\b/],
+  [10, /\b(industry|factory|industrial|construction|machinery|manufacturing|engineering)\b/], [17, /\b(social issue|poverty|protest|equality|charity|war|refugee)\b/],
+  [9, /\b(hobby|craft|handmade|crochet|knitting|toy|game|music|leisure|diy|art supplies)\b/], [12, /\b(lifestyle|home|everyday|relax|fashion|beauty)\b/],
+  [8, /\b(background|texture|pattern|icon|vector|illustration|abstract|banner|frame|template|design element|watercolor|wallpaper)\b/]
+];
+const SS_FROM_ADOBE = { 1: 'Animals/Wildlife', 2: 'Buildings/Landmarks', 3: 'Business/Finance', 4: 'Food and Drink', 5: 'Nature', 6: 'Miscellaneous', 7: 'Food and Drink', 8: 'Backgrounds/Textures', 9: 'Objects', 10: 'Industrial', 11: 'Nature', 12: 'Interiors', 13: 'People', 14: 'Nature', 15: 'Holidays', 16: 'Science', 17: 'Miscellaneous', 18: 'Sports/Recreation', 19: 'Technology', 20: 'Transportation', 21: 'Parks/Outdoor' };
+function guessCategory(title, kws) {
+  // title and the first keywords count double: they describe the main subject
+  const strong = (title + ' ' + kws.slice(0, 5).join(' ')).toLowerCase(), weak = kws.slice(5, 20).join(' ').toLowerCase();
+  let best = 0, bestScore = 0;
+  for (const [c, re] of CAT_RULES) {
+    const n = 2 * (strong.match(new RegExp(re.source, 'g')) || []).length + (weak.match(new RegExp(re.source, 'g')) || []).length;
+    if (n > bestScore) { bestScore = n; best = c; }
+  }
+  return best || 8;
+}
+const TITLE_TAILS = ['isolated on transparent background', 'isolated on white background', 'vector illustration', 'silhouette'];
+function fitTitleWords(title) {
+  const max = Math.max(S.titleMin, S.titleMax); const words = title.split(/\s+/);
+  if (words.length <= max + 1) return title;
+  const low = title.toLowerCase(); const tail = TITLE_TAILS.find(x => low.endsWith(x));
+  if (!tail) return words.slice(0, max).join(' ').replace(/\b(with|and|of|on|in|for|the|a|an)$/i, '').trim();
+  const head = title.slice(0, title.length - tail.length).trim().split(/\s+/);
+  return [...head.slice(0, Math.max(2, max - tail.split(' ').length)), title.slice(title.length - tail.length)].join(' ');
+}
 function applyMeta(it, r) {
-  it.title = cleanTitle(r.title);
+  it.title = cleanTitle(fitTitleWords(String(r.title || '')));
   it.description = stripBlocked(String(r.description || '').trim(), blockedWords());
   it.rawKeywords = Array.isArray(r.keywords) ? r.keywords : splitList(r.keywords);
   it.keywords = cleanKeywords(it.rawKeywords);
-  const c = parseInt(r.adobeCategory, 10); it.adobeCat = c >= 1 && c <= 21 ? c : 0;
+  const c = parseInt(r.adobeCategory, 10); it.adobeCat = c >= 1 && c <= 21 ? c : guessCategory(it.title, it.keywords);
   const ss = SS_CATS.find(x => x.toLowerCase() === String(r.shutterstockCategory || '').toLowerCase().trim());
-  it.ssCat = ss || '';
+  it.ssCat = ss || SS_FROM_ADOBE[it.adobeCat] || 'Miscellaneous';
   if (r.prompt) it.prompt = stripBlocked(String(r.prompt).trim(), blockedWords());
+}
+async function expandTitle(it) {
+  // too-short titles get one cheap text-only rewrite (no image re-upload)
+  const min = Math.min(S.titleMin, S.titleMax), max = Math.max(S.titleMin, S.titleMax);
+  if (wordCount(it.title) >= min - 1) return;
+  try {
+    const r = await gemini([{ text: `Rewrite this stock media title to ${min}-${max} words. Keep the same subject and meaning, start with the main subject, no punctuation at the end, no invented details. Useful keywords: ${it.keywords.slice(0, 12).join(', ')}. Title: "${it.title}"` }], { type: 'OBJECT', properties: { title: { type: 'STRING' } }, required: ['title'] });
+    const nt = cleanTitle(fitTitleWords(String(r.title || '')));
+    if (wordCount(nt) > wordCount(it.title)) it.title = nt;
+  } catch {}
 }
 
 /* ================= SEO score ================= */
@@ -603,10 +679,29 @@ function retryDelay(j) {
   return 0;
 }
 let limitToastAt = 0;
+function countUsage(model) {
+  const day = new Date(nextReset().getTime() - 86400000).toISOString().slice(0, 10); // quota day
+  const u = ls.get('sm_usage', {}); if (u.day !== day) { u.day = day; u.total = 0; u.models = {}; }
+  u.total++; u.models[model] = (u.models[model] || 0) + 1; ls.set('sm_usage', u); renderUsage();
+}
+function renderUsage() {
+  const el = $('#usageTag'); if (!el) return; const u = ls.get('sm_usage', {});
+  const day = new Date(nextReset().getTime() - 86400000).toISOString().slice(0, 10);
+  const n = u.day === day ? u.total : 0;
+  el.textContent = t('usageToday', { n }); el.title = u.day === day ? Object.entries(u.models || {}).map(([m, c]) => `${m}: ${c}`).join('\n') : '';
+}
+/* Short per-minute cooldowns, per key+model (kept in memory only). */
+const coolMap = {};
+const isCool = (k, m) => (coolMap[exKey(k, m)] || 0) > Date.now();
+const setCool = (k, m, ms) => { coolMap[exKey(k, m)] = Date.now() + ms; };
+const coolForAll = m => { const live = state.keys.filter(k => !k.bad); return live.length > 0 && live.every(k => isCool(k, m) || isEx(k, m)); };
+const coolModel = (m, ms) => state.keys.forEach(k => setCool(k, m, ms)); // model-wide (overload/timeout)
+const usable = m => !deadForAll(m) && !coolForAll(m);
+
 async function gemini(parts, schema) {
   const thinkOff = new Set(); // models that rejected our thinking setting
   const bodyFor = model => {
-    const gc = { responseMimeType: 'application/json', responseSchema: schema };
+    const gc = { responseMimeType: 'application/json', responseSchema: schema, maxOutputTokens: 2048 };
     const v = parseFloat((model.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1]) || 0;
     const isPro = /pro/.test(model);
     if (!thinkOff.has(model)) {
@@ -617,39 +712,47 @@ async function gemini(parts, schema) {
     if (v < 3 && !/latest/.test(model)) gc.temperature = 0.4; // Gemini 3+ is tuned for default sampling
     return JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: gc });
   };
-  let fails = 0, busy = 0, override = '';
-  const tried = new Set();
+  if (!ls.get('sm_models', []).length) { const k0 = state.keys.find(x => !x.bad); if (k0) { try { ls.set('sm_models', await listModels(k0.key)); } catch {} } }
+  let fails = 0, rounds = 0, override = '';
+  const tried = new Set(); // models that timed out / were overloaded for THIS file
   while (true) {
     if (state.stop) throw new Error(t('stopped'));
     while (state.paused && !state.stop) await sleep(300);
-    const want = override || activeModel();
-    if (deadForAll(want)) {
-      // today's free quota for this model is gone on every key: switch to another model (its quota is separate)
-      tried.add(want);
-      if (!ls.get('sm_models', []).length) { try { ls.set('sm_models', await listModels(state.keys.find(x => !x.bad).key)); } catch {} }
-      const alt = fallbackModel(tried);
-      if (alt) { override = alt; toastOnce('quota' + alt, t('quotaSwitch', { m: alt })); continue; }
-      throw new Error(t('quotaDone', { time: nextReset().toLocaleTimeString(S.lang === 'bn' ? 'bn-BD' : 'en-GB', { hour: 'numeric', minute: '2-digit' }) }));
+    if (!state.keys.some(x => !x.bad)) throw new Error(t('noKey'));
+    let want = override || activeModel();
+    if (tried.has(want) || !usable(want)) {
+      // switch instantly to the next model instead of waiting (each model has its own limits)
+      const alt = fallbackModel(new Set([...tried, want]));
+      if (alt) { if (alt !== override) toastOnce('sw' + alt, t('quotaSwitch', { m: alt })); override = alt; continue; }
+      // nothing else available right now
+      const allModels = [activeModel(), ...ls.get('sm_models', [])];
+      if (allModels.every(m => deadForAll(m))) throw new Error(t('quotaDone', { time: nextReset().toLocaleTimeString(S.lang === 'bn' ? 'bn-BD' : 'en-GB', { hour: 'numeric', minute: '2-digit' }) }));
+      if (++rounds > 6) throw new Error(t('busyFail'));
+      const waits = Object.values(coolMap).filter(x => x > Date.now());
+      const wait = Math.min(15000, Math.max(2000, waits.length ? Math.min(...waits) - Date.now() : 4000 * rounds));
+      if (Date.now() - limitToastAt > 15000) { toast(t('allLimited', { s: Math.ceil(wait / 1000) })); limitToastAt = Date.now(); }
+      await sleep(wait); tried.clear(); override = ''; continue;
     }
     const k = pickKey(want);
-    if (!k) {
-      const live = state.keys.filter(x => !x.bad);
-      if (!live.length) throw new Error(t('noKey'));
-      const wait = Math.max(1000, Math.min(...live.map(x => x.coolUntil)) - Date.now());
-      if (Date.now() - limitToastAt > 15000) { toast(t('allLimited', { s: Math.ceil(wait / 1000) })); limitToastAt = Date.now(); }
-      await sleep(Math.min(wait, 5000)); continue;
-    }
-    let res; const reqModel = override || activeModel();
+    if (!k) { override = want; tried.add(want); continue; }
+    const reqModel = want;
+    const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), /lite/.test(reqModel) ? 20000 : 40000);
+    let res;
     try {
-      res = await fetch(`${API}/models/${encodeURIComponent(reqModel)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k.key }, body: bodyFor(reqModel) });
+      res = await fetch(`${API}/models/${encodeURIComponent(reqModel)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k.key }, body: bodyFor(reqModel), signal: ctrl.signal });
     } catch (e) {
+      clearTimeout(tm);
+      if (state.stop) throw new Error(t('stopped'));
+      if (e.name === 'AbortError') { tried.add(reqModel); coolModel(reqModel, 60000); continue; } // too slow: other files skip it for a minute
       if (++fails > 4) throw new Error(navigator.onLine ? 'Network error' : t('offline'));
       await sleep(2000 * fails); continue;
     }
+    clearTimeout(tm);
     if (res.ok) {
       const j = await res.json(); const c = j.candidates?.[0];
       const txt = (c?.content?.parts || []).map(p => p.text || '').join('').trim();
-      if (!txt) throw new Error('Empty response (' + (c?.finishReason || j.promptFeedback?.blockReason || 'unknown') + ')');
+      if (!txt) { if (++fails > 2) throw new Error('Empty response (' + (c?.finishReason || j.promptFeedback?.blockReason || 'unknown') + ')'); tried.add(reqModel); continue; }
+      countUsage(reqModel);
       try { return JSON.parse(txt.replace(/^```(json)?|```$/g, '')); }
       catch { if (++fails > 2) throw new Error('Invalid JSON from model'); continue; }
     }
@@ -657,27 +760,15 @@ async function gemini(parts, schema) {
     if (res.status === 429) {
       const d = retryDelay(j);
       const perDay = /per.?day|daily|PerDay/i.test(msg + JSON.stringify(j.error?.details || ''));
-      if (perDay || d > 120000) { setEx(k, reqModel, d > 120000 ? Date.now() + d : nextReset().getTime()); continue; }
-      k.coolUntil = Date.now() + (d || 20000); continue;
+      if (perDay || d > 120000) setEx(k, reqModel, d > 120000 ? Date.now() + d : nextReset().getTime());
+      else setCool(k, reqModel, d || 20000);
+      continue; // the loop picks another key or another model immediately
     }
-    if (res.status >= 500) {
-      // overloaded ("high demand"): wait, and after 2 tries borrow another available model for this file
-      busy++; tried.add(reqModel);
-      if (busy > 8) throw new Error(t('busyFail'));
-      if (busy >= 2) {
-        const alt = fallbackModel(tried);
-        if (alt) { override = alt; toast(t('busySwitch', { m: alt }), '', 4000); }
-      }
-      await sleep(Math.min(20000, 2500 * busy)); continue;
-    }
+    if (res.status >= 500) { tried.add(reqModel); coolModel(reqModel, 30000); continue; } // overloaded: move on at once, others skip it for 30s
     if (res.status === 403 || (res.status === 400 && /api key|API_KEY/i.test(msg))) { k.bad = true; k.status = 'bad'; toast(t('keyDisabled'), 'err'); renderKeys(); continue; }
     if (res.status === 404) {
-      if (override || S.fastMode) { tried.add(reqModel); const alt = fallbackModel(tried); if (alt) { override = alt; continue; } throw new Error(t('modelNotFound', { m: reqModel })); }
-      if (S.model.trim() !== reqModel) continue; // another worker already switched
-      let fixed = false;
-      try { fixed = await autoFixModel(k.key); } catch {}
-      if (fixed) continue;
-      throw new Error(t('modelNotFound', { m: S.model }));
+      if (!override && !S.fastMode && S.model.trim() === reqModel) { try { if (await autoFixModel(k.key)) continue; } catch {} }
+      tried.add(reqModel); setEx(k, reqModel, Date.now() + 86400000); continue;
     }
     if (res.status === 400 && /thinking/i.test(msg) && !thinkOff.has(reqModel)) { thinkOff.add(reqModel); continue; } // model doesn't accept that thinking level
     throw new Error(msg);
@@ -694,11 +785,12 @@ const toastSeen = {};
 function toastOnce(id, msg) { if (Date.now() - (toastSeen[id] || 0) > 20000) { toastSeen[id] = Date.now(); toast(msg, '', 5000); } }
 function fallbackModel(tried) {
   const ver = m => parseFloat((m.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1]) || 0;
-  const all = ls.get('sm_models', []).filter(m => /flash/.test(m) && !/image|tts|audio|live|thinking|exp|computer/.test(m) && !tried.has(m) && !deadForAll(m));
-  const rank = m => (/lite/.test(m) ? 0 : 1000) + (/preview/.test(m) ? 0 : 100) + ver(m);
-  const pick = all.sort((a, b) => rank(b) - rank(a))[0];
-  if (pick) return pick;
-  return tried.size < 2 && !tried.has('gemini-flash-latest') && !deadForAll('gemini-flash-latest') ? 'gemini-flash-latest' : '';
+  const list = [...new Set([...ls.get('sm_models', []), 'gemini-flash-lite-latest', 'gemini-flash-latest'])];
+  const all = list.filter(m => /flash/.test(m) && !/image|tts|audio|live|thinking|exp|computer/.test(m) && !tried.has(m) && usable(m));
+  const lite = m => /lite/.test(m);
+  // fast mode: lite models first; quality mode: full Flash first
+  const rank = m => ((S.fastMode ? lite(m) : !lite(m)) ? 1000 : 0) + (/preview/.test(m) ? 0 : 100) + (/latest/.test(m) ? 50 : ver(m));
+  return all.sort((a, b) => rank(b) - rank(a))[0] || '';
 }
 let modelFix = null;
 async function autoFixModel(key) {
@@ -727,14 +819,21 @@ async function processItem(it) {
   const mode = S.mode;
   it.st[mode] = 'processing'; it.err = ''; updateCard(it); updateStats();
   try {
-    const media = await prepare(it);
-    if (mode === 'metadata') {
-      const r = await gemini([{ text: metaPrompt(it) }, ...media], metaSchema());
-      applyMeta(it, r);
+    const twin = it.sig && state.items.find(o => o !== it && o.sig === it.sig && o.st[mode] === 'done');
+    if (twin) { // identical file already done: reuse instead of spending quota
+      for (const k of ['title', 'description', 'keywords', 'adobeCat', 'ssCat', 'prompt', 'negative']) it[k] = Array.isArray(twin[k]) ? [...twin[k]] : twin[k];
     } else {
-      const r = await gemini([{ text: promptPrompt(it) }, ...media], PROMPT_SCHEMA);
-      it.prompt = String(r.prompt || '').trim(); it.negative = String(r.negativePrompt || '').trim();
+      const media = await prepare(it);
+      if (mode === 'metadata') {
+        const r = await gemini([{ text: metaPrompt(it) }, ...media], metaSchema());
+        applyMeta(it, r);
+        await expandTitle(it);
+      } else {
+        const r = await gemini([{ text: promptPrompt(it) }, ...media], PROMPT_SCHEMA);
+        it.prompt = String(r.prompt || '').trim(); it.negative = String(r.negativePrompt || '').trim();
+      }
     }
+    it.undo = [];
     it.st[mode] = 'done';
   } catch (e) {
     it.st[mode] = state.stop ? 'ready' : 'failed'; it.err = state.stop ? '' : (e.message || String(e));
@@ -749,7 +848,7 @@ async function runQueue(list) {
   list.forEach(i => { i.st[S.mode] = 'queued'; updateCard(i); });
   setRunUI(); updateStats();
   const worker = async () => { while (!state.stop) { const it = state.queue.shift(); if (!it) return; if (!state.items.includes(it)) continue; await processItem(it); } };
-  await Promise.all(Array.from({ length: Math.max(1, Math.min(5, S.concurrency)) }, worker));
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(10, S.concurrency)) }, worker));
   state.items.forEach(i => { if (i.st[S.mode] === 'queued') { i.st[S.mode] = 'ready'; updateCard(i); } });
   const wasStopped = state.stop;
   state.running = false; state.paused = false; state.stop = false; setRunUI(); updateStats();
@@ -797,24 +896,46 @@ async function openHistory(id) {
 }
 
 /* ================= Files ================= */
-function addFiles(files, forcedKind) {
-  const arr = [...files].filter(f => /^(image|video)\//.test(f.type) || /\.(svg|jpe?g|png|webp|mp4|mov|webm)$/i.test(f.name));
-  if (!arr.length) return;
+async function fileSig(f) {
+  try { const buf = await f.slice(0, 262144).arrayBuffer(); const h = await crypto.subtle.digest('SHA-1', buf); return f.size + '-' + [...new Uint8Array(h)].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join(''); }
+  catch { return f.size + '-' + f.name; }
+}
+async function addFiles(files, forcedKind) {
+  const all = [...files];
+  const vecs = all.filter(f => VEC_RE.test(f.name));
+  const media = all.filter(f => !VEC_RE.test(f.name) && (/^(image|video)\//.test(f.type) || /\.(svg|jpe?g|png|webp|mp4|mov|webm)$/i.test(f.name)));
+  if (!vecs.length && !media.length) return;
   if (!state.items.length) { state.batchId = uid(); ls.set('sm_batch', state.batchId); }
-  const base = Date.now();
-  arr.forEach((f, i) => {
-    const isVid = f.type.startsWith('video/') || /\.(mp4|mov|webm)$/i.test(f.name);
+  // pair "design.eps" with "design.jpg" dropped together: the JPG is analysed, the CSV gets "design.eps"
+  const byBase = new Map(media.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp)$/i.test(f.name)).map(f => [splitName(f.name)[0].toLowerCase(), f]));
+  const paired = new Map();
+  for (const v of vecs) { const pv = byBase.get(splitName(v.name)[0].toLowerCase()); if (pv && !paired.has(pv)) paired.set(pv, v); }
+  const pairedVecs = new Set(paired.values());
+  const entries = [
+    ...media.map(f => ({ f, vec: paired.get(f) })),
+    ...vecs.filter(v => !pairedVecs.has(v)).map(v => ({ f: v, epsOnly: true }))
+  ];
+  const existing = new Set(state.items.map(i => i.sig).filter(Boolean));
+  const base = Date.now(); let added = 0, dup = 0; const fresh = [];
+  for (const [i, e] of entries.entries()) {
+    const sig = await fileSig(e.f);
+    if (existing.has(sig)) { dup++; continue; }
+    existing.add(sig);
+    const isVid = e.f.type.startsWith('video/') || /\.(mp4|mov|webm)$/i.test(e.f.name);
     const it = {
-      id: uid(), order: base + i, file: f, name: f.name, size: f.size,
-      kind: isVid ? 'video' : (forcedKind === 'vector' || /\.svg$/i.test(f.name) ? 'vector' : 'photo'),
+      id: uid(), order: base + i, file: e.f, name: e.f.name, size: e.f.size, sig,
+      kind: isVid ? 'video' : (e.vec || e.epsOnly || forcedKind === 'vector' || /\.svg$/i.test(e.f.name) ? 'vector' : 'photo'),
+      vectorName: e.vec ? e.vec.name : '', epsOnly: !!e.epsOnly,
       thumb: '', st: { metadata: 'ready', prompt: 'ready' }, err: '',
       title: '', description: '', keywords: [], adobeCat: 0, ssCat: '', prompt: '', negative: '', selected: false
     };
-    state.items.push(it); persist(it);
-  });
+    state.items.push(it); persist(it); fresh.push(it); added++;
+  }
   renderItems();
-  state.items.slice(-arr.length).forEach(makeThumb);
-  toast(t('added', { n: arr.length }), 'ok', 2000);
+  fresh.forEach(makeThumb);
+  if (added) toast(t('added', { n: added }) + (paired.size ? ' • ' + t('pairedN', { n: paired.size }) : ''), 'ok', 3000);
+  if (dup) toast(t('dupSkipped', { n: dup }), '', 4000);
+  if (entries.some(e => e.epsOnly)) toast(t('epsNoPreview'), '', 7000);
 }
 
 /* ================= Rendering ================= */
@@ -827,7 +948,7 @@ function sliderHTML([key, min, max]) {
 function renderSidebar() {
   $('#sliders').innerHTML = SLIDERS.map(sliderHTML).join('');
   $('#promptSliders').innerHTML = PSLIDERS.map(sliderHTML).join('');
-  $('#advSliders').innerHTML = sliderHTML(['concurrency', 1, 5]);
+  $('#advSliders').innerHTML = sliderHTML(['concurrency', 1, 10]);
   $('#toggles').innerHTML = TOGGLES.map(([k, l]) => `<div class="toggle-row"><div class="tl">${t(l)} <span class="info" title="${esc(t(l + 'Tip'))}">${icon('info')}</span></div>
     <label class="switch"><input type="checkbox" data-tg="${k}" ${S[k] ? 'checked' : ''}><span></span></label></div>`).join('');
   $$('#sidebar input[type=range]').forEach(rangeFill);
@@ -882,7 +1003,7 @@ function cardHTML(it) {
   const head = `<div class="card-head">
     ${S.mode === 'metadata' ? `<input type="checkbox" class="sel" ${it.selected ? 'checked' : ''} aria-label="select">` : ''}
     ${it.thumb ? `<img class="thumb" src="${it.thumb}" alt="">` : `<div class="thumb"></div>`}
-    <div class="finfo"><div class="fname" title="${esc(it.name)}">${esc(it.name)}</div><div class="sub">${t(it.kind)} • ${fmtSize(it.size || 0)}</div></div>
+    <div class="finfo"><div class="fname" title="${esc(it.name)}">${esc(it.name)}</div><div class="sub">${t(it.kind)}${it.vectorName ? ' • ' + esc(it.vectorName) : ''}${it.epsOnly ? ' • ⚠ ' + t('noPreview') : ''} • ${fmtSize(it.size || 0)}</div></div>
     <div class="card-actions">
       ${detail && S.mode === 'metadata' ? scoreBadge(it) : ''}
       ${detail ? `<span class="status ${s}">${statusLabel(s)}</span>` : ''}
@@ -916,7 +1037,7 @@ function cardHTML(it) {
         <textarea class="ed" rows="1" data-f="title">${esc(it.title)}</textarea></div>
       <div class="${p.hasDesc ? '' : 'dim'}"><div class="fld-label">${t('description')}: <span class="count" data-c="desc"></span><button class="copy" data-copy="description" title="${t('copy')}">${icon('copy')}</button></div>
         <textarea class="ed" rows="1" data-f="description" ${p.hasDesc ? '' : `title="${esc(t('descNotUsed'))}"`}>${esc(it.description)}</textarea></div>
-      <div><div class="fld-label">${t('keywords')}: <span class="count" data-c="kw"></span><button class="copy" data-copy="keywords" title="${t('copy')}">${icon('copy')}</button></div>
+      <div><div class="fld-label">${t('keywords')}: <span class="count" data-c="kw"></span>${it.undo && it.undo.length ? `<button class="copy" data-act="undo" title="${t('undo')}" style="margin-left:auto">${icon('undo')}</button>` : ''}<button class="copy" data-copy="keywords" title="${t('copy')}" ${it.undo && it.undo.length ? 'style="margin-left:0"' : ''}>${icon('copy')}</button></div>
         <div class="chips">${chipsHTML(it)}</div>
         <input class="kw-add" data-kwadd placeholder="${esc(t('addKwPh'))}" title="${esc(t('dragHint'))}"></div>
       <div><div class="fld-label">${t('category')}:</div>
@@ -1051,8 +1172,9 @@ async function exportZip() {
 
 /* ================= Keyword editing ================= */
 function itemOf(el) { const c = el.closest('.card'); return c && state.items.find(i => i.id === c.dataset.id); }
+function snap(it) { (it.undo = it.undo || []).push({ k: [...it.keywords], t: it.title }); if (it.undo.length > 30) it.undo.shift(); }
 function rerenderChips(card, it) {
-  card.querySelector('.chips').innerHTML = chipsHTML(it); refreshMeta(card, it); persist(it);
+  persist(it); updateCard(it);
 }
 function addKw(it, text, pos = 'end') {
   const add = splitList(text).map(normKw).filter(Boolean);
@@ -1084,7 +1206,7 @@ function bind() {
   });
   $('#sidebar').addEventListener('change', e => {
     const k = e.target.dataset.tg;
-    if (k) { S[k] = e.target.checked; saveSettings(); syncToggles(); if (k === 'seoName' || k === 'aiGen') renderItems(); return; }
+    if (k) { S[k] = e.target.checked; if (S[k] && (k === 'whiteBg' || k === 'transparent')) { const o = k === 'whiteBg' ? 'transparent' : 'whiteBg'; S[o] = false; const el = $(`[data-tg="${o}"]`); if (el) el.checked = false; } saveSettings(); syncToggles(); if (k === 'seoName' || k === 'aiGen') renderItems(); return; }
     if (e.target.id === 'genSelect') { S.generator = e.target.value; saveSettings(); }
     if (e.target.id === 'presetSelect' && e.target.value) {
       const v = e.target.value; const name = v.slice(2);
@@ -1164,7 +1286,7 @@ function bind() {
   $('#dropzone').addEventListener('click', e => {
     const b = e.target.closest('[data-pick]'); if (!b) return;
     state.pickKind = b.dataset.pick;
-    fi.accept = b.dataset.pick === 'video' ? 'video/*' : 'image/*,.svg';
+    fi.accept = b.dataset.pick === 'video' ? 'video/*' : b.dataset.pick === 'vector' ? 'image/*,.svg,.eps,.ai' : 'image/*,.svg';
     fi.click();
   });
   fi.addEventListener('change', () => { addFiles(fi.files, state.pickKind); fi.value = ''; });
@@ -1195,12 +1317,12 @@ function bind() {
   $('#bulkAddBtn').onclick = () => {
     const v = $('#bulkAdd').value; if (!v.trim()) return; const tg = bulkTargets();
     const max = Math.min(S.kwMax, P().kwMax);
-    tg.forEach(it => { addKw(it, v, $('#bulkPos').value); if ($('#bulkPos').value === 'front') it.keywords = it.keywords.slice(0, max); persist(it); });
+    tg.forEach(it => { snap(it); addKw(it, v, $('#bulkPos').value); if ($('#bulkPos').value === 'front') it.keywords = it.keywords.slice(0, max); persist(it); });
     $('#bulkAdd').value = ''; renderItems(); toast(t('bulkDone', { n: tg.length }), 'ok');
   };
   $('#bulkRemoveBtn').onclick = () => {
     const rm = new Set(splitList($('#bulkRemove').value).map(normKw)); if (!rm.size) return; const tg = bulkTargets();
-    tg.forEach(it => { it.keywords = it.keywords.filter(k => !rm.has(k)); persist(it); });
+    tg.forEach(it => { snap(it); it.keywords = it.keywords.filter(k => !rm.has(k)); persist(it); });
     $('#bulkRemove').value = ''; renderItems(); toast(t('bulkDone', { n: tg.length }), 'ok');
   };
 
@@ -1216,7 +1338,8 @@ function bind() {
     if (act === 'csv') { download(`${slugify(splitName(outName(it))[0], 40)}-${S.platform}.csv`, new Blob([buildCsv(S.platform, [it])], { type: 'text/csv;charset=utf-8' })); return; }
     if (act === 'copyprompt') { copyText(it.prompt + (it.negative ? '\n\nNegative: ' + it.negative : '')); return; }
     const del = e.target.dataset.kwdel;
-    if (del != null) { it.keywords.splice(+del, 1); rerenderChips(card, it); }
+    if (del != null) { snap(it); it.keywords.splice(+del, 1); rerenderChips(card, it); }
+    if (act === 'undo') { const u = (it.undo || []).pop(); if (u) { it.keywords = u.k; it.title = u.t; persist(it); updateCard(it); } return; }
   });
   items.addEventListener('change', e => {
     const it = itemOf(e.target); if (!it) return;
@@ -1234,11 +1357,11 @@ function bind() {
   items.addEventListener('keydown', e => {
     if (!e.target.matches('[data-kwadd]') || e.key !== 'Enter') return;
     e.preventDefault(); const it = itemOf(e.target); if (!it) return;
-    addKw(it, e.target.value); e.target.value = ''; rerenderChips(e.target.closest('.card'), it);
+    snap(it); addKw(it, e.target.value); e.target.value = ''; rerenderChips(e.target.closest('.card'), it);
   });
   items.addEventListener('dblclick', e => {
     const ch = e.target.closest('.chip'); if (!ch) return; const it = itemOf(ch); const i = +ch.dataset.i;
-    const [k] = it.keywords.splice(i, 1); it.keywords.unshift(k); rerenderChips(ch.closest('.card'), it);
+    snap(it); const [k] = it.keywords.splice(i, 1); it.keywords.unshift(k); rerenderChips(ch.closest('.card'), it);
   });
   let drag = null;
   items.addEventListener('dragstart', e => { const ch = e.target.closest?.('.chip'); if (!ch) return; drag = { id: ch.closest('.card').dataset.id, i: +ch.dataset.i }; ch.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ch.textContent); });
@@ -1247,7 +1370,7 @@ function bind() {
   items.addEventListener('drop', e => {
     const ch = e.target.closest?.('.chip'); if (!drag || !ch) return; e.preventDefault(); e.stopPropagation();
     const it = itemOf(ch); if (!it || it.id !== drag.id) return;
-    const to = +ch.dataset.i; const [k] = it.keywords.splice(drag.i, 1); it.keywords.splice(to, 0, k);
+    snap(it); const to = +ch.dataset.i; const [k] = it.keywords.splice(drag.i, 1); it.keywords.splice(to, 0, k);
     rerenderChips(ch.closest('.card'), it); drag = null;
   });
 
@@ -1282,7 +1405,7 @@ function bindPwa() {
 }
 
 /* ================= Init ================= */
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '2.0.0';
 async function init() {
   const models = ls.get('sm_models', []);
   $('#modelList').innerHTML = (models.length ? models : ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.5-flash-lite']).map(m => `<option value="${esc(m)}">`).join('');
@@ -1291,7 +1414,7 @@ async function init() {
     state.items = saved.map(i => ({ ...i, st: Object.fromEntries(Object.entries(i.st || {}).map(([k, v]) => [k, ['processing', 'queued'].includes(v) ? 'ready' : v])) }));
   } catch {}
   applyIcons(); renderAll(); bind(); bindPwa();
-  $('#versionTag').textContent = 'StockMeta v' + APP_VERSION;
+  $('#versionTag').textContent = 'StockMeta v' + APP_VERSION; renderUsage();
   if (ls.get('sm_sideCollapsed', false) && !matchMedia('(max-width:900px)').matches) $('#layout').classList.add('collapsed');
   if (!state.keys.length && !ls.get('sm_welcomed', false)) { openModal('welcomeModal'); ls.set('sm_welcomed', true); }
 }

@@ -126,6 +126,7 @@
       <div class="privacy-title"><i data-icon="lock"></i><span data-i18n="privacyTitle">Privacy Statement</span></div>
       <p class="privacy-text" data-i18n="privacy"></p>
       <p class="unlimited" data-i18n="unlimited">Process unlimited files in a single action</p>
+      <p class="hint drop-hint" data-i18n="dropHint"></p>
       <input type="file" id="fileInput" multiple hidden>
     </div>
 
@@ -142,6 +143,7 @@
         <span class="stat"><i class="dot green"></i><span data-i18n="successUp">SUCCESS</span>: <b id="cDone">00</b></span>
         <span class="stat"><i class="dot blue"></i><span data-i18n="processingUp">PROCESSING</span>: <b id="cProc">00</b></span>
         <span class="stat"><i class="dot red"></i><span data-i18n="failedUp">FAILED</span>: <b id="cFail">00</b></span>
+        <span id="usageTag" class="usage"></span>
         <div class="progress"><div id="progressBar"></div></div>
       </div>
       <div class="tools-row">
