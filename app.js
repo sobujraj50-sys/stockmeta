@@ -79,6 +79,8 @@ const I18N = {
     photo: 'ছবি', vector: 'ভেক্টর', video: 'ভিডিও', csvName: 'CSV-তে ফাইলনেম',
     modelNotFound: 'মডেল পাওয়া যায়নি: {m}। "API Key" → Test করে অন্য মডেল বাছুন।',
     modelsLoaded: '{n}টি মডেল পাওয়া গেছে',
+    busySwitch: 'মডেলে এখন অনেক চাপ, এই ফাইলের জন্য {m} দিয়ে চেষ্টা করছি…',
+    busyFail: 'Gemini-তে এখন অনেক চাপ। কিছুক্ষণ পর ↻ Retry Failed চাপুন।',
     modelSwitched: '{o} মডেল বন্ধ হয়ে গেছে, স্বয়ংক্রিয়ভাবে {m} ব্যবহার করা হচ্ছে',
     added: '{n}টি ফাইল যোগ হয়েছে', bulkDone: '{n}টি ফাইলে আপডেট হয়েছে'
   },
@@ -148,6 +150,8 @@ const I18N = {
     photo: 'Photo', vector: 'Vector', video: 'Video', csvName: 'CSV filename',
     modelNotFound: 'Model not found: {m}. Open "API Keys" → Test and pick another model.',
     modelsLoaded: '{n} models found',
+    busySwitch: 'Model is overloaded, trying {m} for this file…',
+    busyFail: 'Gemini is overloaded right now. Press ↻ Retry Failed in a few minutes.',
     modelSwitched: '{o} is no longer available, switched to {m} automatically',
     added: '{n} files added', bulkDone: 'Updated {n} files'
   }
@@ -543,7 +547,8 @@ function retryDelay(j) {
 let limitToastAt = 0;
 async function gemini(parts, schema) {
   const body = JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.4, responseMimeType: 'application/json', responseSchema: schema } });
-  let fails = 0;
+  let fails = 0, busy = 0, override = '';
+  const tried = new Set();
   while (true) {
     if (state.stop) throw new Error(t('stopped'));
     while (state.paused && !state.stop) await sleep(300);
@@ -555,7 +560,7 @@ async function gemini(parts, schema) {
       if (Date.now() - limitToastAt > 15000) { toast(t('allLimited', { s: Math.ceil(wait / 1000) })); limitToastAt = Date.now(); }
       await sleep(Math.min(wait, 5000)); continue;
     }
-    let res; const reqModel = S.model.trim();
+    let res; const reqModel = override || S.model.trim();
     try {
       res = await fetch(`${API}/models/${encodeURIComponent(reqModel)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k.key }, body });
     } catch (e) {
@@ -574,7 +579,16 @@ async function gemini(parts, schema) {
       const perDay = /per.?day|daily/i.test(msg);
       k.coolUntil = Date.now() + (retryDelay(j) || (perDay ? 3600000 : 30000)); continue;
     }
-    if (res.status >= 500) { if (++fails > 4) throw new Error(msg); await sleep(3000 * fails); continue; }
+    if (res.status >= 500) {
+      // overloaded ("high demand"): wait, and after 2 tries borrow another available model for this file
+      busy++; tried.add(reqModel);
+      if (busy > 8) throw new Error(t('busyFail'));
+      if (busy >= 2) {
+        const alt = fallbackModel(tried);
+        if (alt) { override = alt; toast(t('busySwitch', { m: alt }), '', 4000); }
+      }
+      await sleep(Math.min(20000, 2500 * busy)); continue;
+    }
     if (res.status === 403 || (res.status === 400 && /api key|API_KEY/i.test(msg))) { k.bad = true; k.status = 'bad'; toast(t('keyDisabled'), 'err'); renderKeys(); continue; }
     if (res.status === 404) {
       if (S.model.trim() !== reqModel) continue; // another worker already switched
@@ -592,6 +606,14 @@ function bestModel(models) {
   const stable = flash.filter(m => !/preview/.test(m));
   const pool = stable.length ? stable : flash.length ? flash : models;
   return [...pool].sort((a, b) => ver(b) - ver(a) || a.length - b.length)[0];
+}
+function fallbackModel(tried) {
+  const ver = m => parseFloat((m.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1]) || 0;
+  const all = ls.get('sm_models', []).filter(m => /flash/.test(m) && !/image|tts|audio|live|thinking|exp|computer/.test(m) && !tried.has(m));
+  const rank = m => (/lite/.test(m) ? 0 : 1000) + (/preview/.test(m) ? 0 : 100) + ver(m);
+  const pick = all.sort((a, b) => rank(b) - rank(a))[0];
+  if (pick) return pick;
+  return tried.size < 2 ? 'gemini-flash-latest' : '';
 }
 let modelFix = null;
 async function autoFixModel(key) {
