@@ -1,5 +1,5 @@
 // StockMeta service worker — caches the app shell so it opens offline. API calls are never cached.
-const VERSION = 'stockmeta-v1.0.3';
+const VERSION = 'stockmeta-v1.2.0';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

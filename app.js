@@ -11,9 +11,39 @@ const ls = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 
+/* ================= Icons ================= */
+const ICONS = {
+  sidebar: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M15 10l-2 2 2 2"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
+  download: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+  upload: '<path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  chev: '<path d="M6 9l6 6 6-6"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  play: '<path d="M7 4l13 8-13 8z"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="1"/>',
+  x: '<path d="M18 6L6 18M6 6l12 12"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
+  save: '<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8M7 21v-7h10v7"/>',
+  tag: '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'
+};
+const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`;
+function applyIcons(root = document) { root.querySelectorAll('i[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); }); }
+
 /* ================= i18n ================= */
 const I18N = {
   bn: {
+    tipTitle: 'Title-এ কতগুলো শব্দ থাকবে', tipKw: 'কতগুলো keyword বানাবে (Adobe সর্বোচ্চ ৪৯)', tipDesc: 'Description-এ কতগুলো শব্দ থাকবে', tipConc: 'একসাথে কয়টা ফাইল পাঠাবে। ফ্রি key-তে ১–২ রাখুন', tipPrompt: 'Prompt কত লম্বা হবে',
+    tutorial: 'টিউটোরিয়াল', modeSelection: 'মোড নির্বাচন', settingsUp: 'সেটিংস', platforms: 'প্ল্যাটফর্ম', privacyTitle: 'প্রাইভেসি স্টেটমেন্ট',
+    unlimited: 'এক ক্লিকে যত খুশি ফাইল প্রসেস করুন', generatedData: 'Generated Data', successUp: 'সফল', processingUp: 'চলছে', failedUp: 'ব্যর্থ',
+    bulkEdit: 'Bulk edit', imagePreview: 'প্রিভিউ', generatedMeta: 'Generated Metadata', filename: 'Filename', readyProc: 'প্রসেসের জন্য প্রস্তুত',
     install: 'ইনস্টল', history: 'ইতিহাস', apiKeys: 'API Key', mode: 'মোড', modeMeta: 'Metadata', modePrompt: 'Image to Prompt',
     presets: 'প্রিসেট', save: 'সেভ', customization: 'Metadata কাস্টমাইজেশন',
     titleMin: 'Title সর্বনিম্ন শব্দ', titleMax: 'Title সর্বোচ্চ শব্দ', kwMin: 'সর্বনিম্ন Keyword', kwMax: 'সর্বোচ্চ Keyword',
@@ -34,11 +64,11 @@ const I18N = {
     prefixSuffix: 'সবসময় যোগ হবে',
     titlePrefix: 'Title-এর শুরুতে', titleSuffix: 'Title-এর শেষে', kwFront: 'Keyword-এর শুরুতে', kwEnd: 'Keyword-এর শেষে',
     advanced: 'অ্যাডভান্সড', concurrency: 'একসাথে কয়টা প্রসেস', model: 'Gemini মডেল',
-    privacy: '🔒 আপনার ছবি শুধু Google Gemini API-তে পাঠানো হয় metadata বানানোর জন্য। আমাদের কোনো সার্ভার নেই, API key আর সব ডেটা আপনার ব্রাউজারেই থাকে।',
+    privacy: 'আপনার ফাইল শুধু metadata বানাতে Google Gemini-তে পাঠানো হয়। আমাদের কোনো সার্ভার নেই, API key ও সব ডেটা আপনার ব্রাউজারেই থাকে।',
     chooseFiles: 'ফাইল বেছে নিন', images: 'ছবি', vectors: 'ভেক্টর', videos: 'ভিডিও',
     dropHint: 'অথবা এখানে ড্র্যাগ-ড্রপ করুন • একসাথে যত খুশি ফাইল • ভেক্টরের জন্য JPG/PNG প্রিভিউ দিন',
-    processAll: '▶ Process All', pause: '⏸ Pause', resume: '▶ Resume', stop: '■ Stop', retryFailed: '↻ Retry Failed',
-    downloadCsv: '⬇ CSV', zipAll: '⬇ ZIP (সব প্ল্যাটফর্ম)', includeFiles: 'রিনেম করা ফাইলসহ', clearAll: '✕ Clear All',
+    processAll: 'Process All', pause: 'Pause', resume: 'Resume', stop: 'Stop', retryFailed: 'Retry Failed',
+    downloadCsv: 'CSV', zipAll: 'ZIP (সব প্ল্যাটফর্ম)', includeFiles: 'রিনেম করা ফাইলসহ', clearAll: 'Clear All',
     success: 'সফল', processing: 'চলছে', failed: 'ব্যর্থ', total: 'মোট', ready: 'প্রস্তুত', queued: 'লাইনে আছে', done: 'সম্পন্ন',
     selectAll: 'সব সিলেক্ট', bulkAddPh: 'keyword যোগ করুন (কমা দিয়ে)', front: 'শুরুতে', end: 'শেষে', add: 'যোগ', bulkRemovePh: 'keyword বাদ দিন (কমা দিয়ে)', remove: 'বাদ',
     bulkHint: 'Bulk edit: কিছু সিলেক্ট না করলে সব সম্পন্ন ফাইলে প্রযোজ্য হবে।',
@@ -85,6 +115,10 @@ const I18N = {
     added: '{n}টি ফাইল যোগ হয়েছে', bulkDone: '{n}টি ফাইলে আপডেট হয়েছে'
   },
   en: {
+    tipTitle: 'How many words in the title', tipKw: 'How many keywords (Adobe max 49)', tipDesc: 'How many words in the description', tipConc: 'Files sent at the same time. Keep 1–2 on a free key', tipPrompt: 'Prompt length',
+    tutorial: 'Tutorial', modeSelection: 'Mode Selection', settingsUp: 'SETTINGS', platforms: 'PLATFORMS', privacyTitle: 'Privacy Statement',
+    unlimited: 'Process unlimited files in a single action', generatedData: 'Generated Data', successUp: 'SUCCESS', processingUp: 'PROCESSING', failedUp: 'FAILED',
+    bulkEdit: 'Bulk edit', imagePreview: 'Image Preview', generatedMeta: 'Generated Metadata', filename: 'Filename', readyProc: 'Ready to process',
     install: 'Install', history: 'History', apiKeys: 'API Keys', mode: 'Mode', modeMeta: 'Metadata', modePrompt: 'Image to Prompt',
     presets: 'Presets', save: 'Save', customization: 'Metadata Customization',
     titleMin: 'Min title words', titleMax: 'Max title words', kwMin: 'Min keywords', kwMax: 'Max keywords',
@@ -105,11 +139,11 @@ const I18N = {
     prefixSuffix: 'Always add',
     titlePrefix: 'Title prefix', titleSuffix: 'Title suffix', kwFront: 'Keywords at start', kwEnd: 'Keywords at end',
     advanced: 'Advanced', concurrency: 'Parallel requests', model: 'Gemini model',
-    privacy: '🔒 Your files are sent only to the Google Gemini API to generate metadata. There is no server of ours; your API key and all data stay in your browser.',
+    privacy: 'Your files are sent only to Google Gemini to generate metadata. There is no server of ours; your API key and data stay in your browser.',
     chooseFiles: 'Choose files', images: 'Images', vectors: 'Vectors', videos: 'Videos',
     dropHint: 'or drag & drop here • unlimited files • use JPG/PNG previews for vectors',
-    processAll: '▶ Process All', pause: '⏸ Pause', resume: '▶ Resume', stop: '■ Stop', retryFailed: '↻ Retry Failed',
-    downloadCsv: '⬇ CSV', zipAll: '⬇ ZIP (all platforms)', includeFiles: 'with renamed files', clearAll: '✕ Clear All',
+    processAll: 'Process All', pause: 'Pause', resume: 'Resume', stop: 'Stop', retryFailed: 'Retry Failed',
+    downloadCsv: 'CSV', zipAll: 'ZIP (all platforms)', includeFiles: 'with renamed files', clearAll: 'Clear All',
     success: 'Success', processing: 'Processing', failed: 'Failed', total: 'Total', ready: 'Ready', queued: 'Queued', done: 'Done',
     selectAll: 'Select all', bulkAddPh: 'Add keywords (comma separated)', front: 'at start', end: 'at end', add: 'Add', bulkRemovePh: 'Remove keywords (comma separated)', remove: 'Remove',
     bulkHint: 'Bulk edit: applies to all finished files when nothing is selected.',
@@ -164,28 +198,28 @@ const SS_CATS = ['Abstract', 'Animals/Wildlife', 'Arts', 'Backgrounds/Textures',
 
 // CSV layouts follow each site's public upload template; verify against the latest template before bulk uploads.
 const PLATFORMS = {
-  adobe: { name: 'Adobe Stock', color: '#da1f26', titleMax: 200, kwMax: 49, hasDesc: false, sep: ',',
+  adobe: { badge: 'St', name: 'Adobe Stock', color: '#da1f26', titleMax: 200, kwMax: 49, hasDesc: false, sep: ',',
     head: ['Filename', 'Title', 'Keywords', 'Category', 'Releases'],
     row: (it, fn) => [fn, it.title, it.keywords.join(', '), it.adobeCat || '', ''] },
-  shutterstock: { name: 'Shutterstock', color: '#ee2b24', titleMax: 200, kwMax: 50, hasDesc: false, sep: ',',
+  shutterstock: { badge: 'S', name: 'Shutterstock', color: '#ee2b24', titleMax: 200, kwMax: 50, hasDesc: false, sep: ',',
     head: ['Filename', 'Description', 'Keywords', 'Categories', 'Editorial', 'Mature content', 'illustration'],
     row: (it, fn) => [fn, it.title, it.keywords.join(','), it.ssCat || '', 'no', 'no', it.kind === 'vector' ? 'yes' : 'no'] },
-  freepik: { name: 'Freepik', color: '#1273eb', titleMax: 100, kwMax: 50, hasDesc: false, sep: ';',
+  freepik: { badge: 'F', name: 'Freepik', color: '#1273eb', titleMax: 100, kwMax: 50, hasDesc: false, sep: ';',
     head: ['Filename', 'Title', 'Keywords', 'Prompt', 'Model'],
     row: (it, fn) => [fn, it.title, it.keywords.join(', '), S.aiGen ? (it.prompt || '') : '', S.aiGen ? (S.aiModelName || '') : ''] },
-  vecteezy: { name: 'Vecteezy', color: '#ff7a00', titleMax: 200, kwMax: 50, hasDesc: true, sep: ',',
+  vecteezy: { badge: 'V', name: 'Vecteezy', color: '#ff7a00', titleMax: 200, kwMax: 50, hasDesc: true, sep: ',',
     head: ['Filename', 'Title', 'Description', 'Keywords'],
     row: (it, fn) => [fn, it.title, it.description, it.keywords.join(',')] },
-  depositphotos: { name: 'Depositphotos', color: '#3b82f6', titleMax: 200, kwMax: 50, hasDesc: true, sep: ',',
+  depositphotos: { badge: 'D', name: 'Depositphotos', color: '#3b82f6', titleMax: 200, kwMax: 50, hasDesc: true, sep: ',',
     head: ['Filename', 'Description', 'Keywords', 'Nudity', 'Editorial'],
     row: (it, fn) => [fn, it.description || it.title, it.keywords.join(','), 'no', 'no'] },
-  '123rf': { name: '123RF', color: '#8b5cf6', titleMax: 200, kwMax: 50, hasDesc: true, sep: ',',
+  '123rf': { badge: '1', name: '123RF', color: '#8b5cf6', titleMax: 200, kwMax: 50, hasDesc: true, sep: ',',
     head: ['oldfilename', '123rf_filename', 'description', 'keywords', 'country'],
     row: (it, fn) => [fn, '', it.title, it.keywords.join(','), ''] },
-  dreamstime: { name: 'Dreamstime', color: '#10b981', titleMax: 115, kwMax: 80, hasDesc: true, sep: ',',
+  dreamstime: { badge: 'Dr', name: 'Dreamstime', color: '#10b981', titleMax: 115, kwMax: 80, hasDesc: true, sep: ',',
     head: ['Filename', 'Image Name', 'Description', 'Keywords'],
     row: (it, fn) => [fn, it.title, it.description, it.keywords.join(',')] },
-  general: { name: 'General', color: '#94a3b8', titleMax: 200, kwMax: 50, hasDesc: true, sep: ',',
+  general: { badge: 'G', name: 'General', color: '#94a3b8', titleMax: 200, kwMax: 50, hasDesc: true, sep: ',',
     head: ['Filename', 'Title', 'Description', 'Keywords', 'Adobe Category', 'Shutterstock Category'],
     row: (it, fn) => [fn, it.title, it.description, it.keywords.join(', '), it.adobeCat ? ADOBE_CATS[it.adobeCat - 1] : '', it.ssCat || ''] }
 };
@@ -546,7 +580,19 @@ function retryDelay(j) {
 }
 let limitToastAt = 0;
 async function gemini(parts, schema) {
-  const body = JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.4, responseMimeType: 'application/json', responseSchema: schema } });
+  const thinkOff = new Set(); // models that rejected our thinking setting
+  const bodyFor = model => {
+    const gc = { responseMimeType: 'application/json', responseSchema: schema };
+    const v = parseFloat((model.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1]) || 0;
+    const isPro = /pro/.test(model);
+    if (!thinkOff.has(model)) {
+      // keep "thinking" as small as possible: metadata needs looking, not deep reasoning
+      if (v >= 3 || /latest/.test(model)) gc.thinkingConfig = { thinkingLevel: isPro ? 'low' : 'minimal' };
+      else if (v >= 2.5) gc.thinkingConfig = { thinkingBudget: isPro ? 128 : 0 };
+    }
+    if (v < 3 && !/latest/.test(model)) gc.temperature = 0.4; // Gemini 3+ is tuned for default sampling
+    return JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: gc });
+  };
   let fails = 0, busy = 0, override = '';
   const tried = new Set();
   while (true) {
@@ -562,7 +608,7 @@ async function gemini(parts, schema) {
     }
     let res; const reqModel = override || S.model.trim();
     try {
-      res = await fetch(`${API}/models/${encodeURIComponent(reqModel)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k.key }, body });
+      res = await fetch(`${API}/models/${encodeURIComponent(reqModel)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k.key }, body: bodyFor(reqModel) });
     } catch (e) {
       if (++fails > 4) throw new Error(navigator.onLine ? 'Network error' : t('offline'));
       await sleep(2000 * fails); continue;
@@ -597,6 +643,7 @@ async function gemini(parts, schema) {
       if (fixed) continue;
       throw new Error(t('modelNotFound', { m: S.model }));
     }
+    if (res.status === 400 && /thinking/i.test(msg) && !thinkOff.has(reqModel)) { thinkOff.add(reqModel); continue; } // model doesn't accept that thinking level
     throw new Error(msg);
   }
 }
@@ -680,7 +727,8 @@ function setRunUI() {
   $('#processBtn').disabled = state.running && !state.paused && false;
   $('#pauseBtn').classList.toggle('hidden', !state.running);
   $('#stopBtn').classList.toggle('hidden', !state.running);
-  $('#pauseBtn').textContent = state.paused ? t('resume') : t('pause');
+  $('#pauseTxt').textContent = state.paused ? t('resume') : t('pause');
+  $('#pauseBtn').querySelector('i, svg') && ($('#pauseBtn').firstElementChild.innerHTML = icon(state.paused ? 'play' : 'pause'));
 }
 
 /* ================= History ================= */
@@ -732,16 +780,19 @@ function addFiles(files, forcedKind) {
 }
 
 /* ================= Rendering ================= */
+const SLIDER_TIPS = { titleMin: 'tipTitle', titleMax: 'tipTitle', kwMin: 'tipKw', kwMax: 'tipKw', descMin: 'tipDesc', descMax: 'tipDesc', concurrency: 'tipConc', promptMin: 'tipPrompt', promptMax: 'tipPrompt' };
+function rangeFill(el) { el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%'); }
 function sliderHTML([key, min, max]) {
-  return `<div class="slider"><div class="sl-top"><span>${t(key)}</span><b id="v_${key}">${S[key]}</b></div>
+  return `<div class="slider"><div class="sl-top"><span>${t(key)} <span class="info" title="${esc(t(SLIDER_TIPS[key] || key))}">${icon('info')}</span></span><b id="v_${key}">${S[key]}</b></div>
     <input type="range" min="${min}" max="${max}" value="${S[key]}" data-set="${key}"></div>`;
 }
 function renderSidebar() {
   $('#sliders').innerHTML = SLIDERS.map(sliderHTML).join('');
   $('#promptSliders').innerHTML = PSLIDERS.map(sliderHTML).join('');
   $('#advSliders').innerHTML = sliderHTML(['concurrency', 1, 5]);
-  $('#toggles').innerHTML = TOGGLES.map(([k, l]) => `<div class="toggle-row"><div><div class="tl">${t(l)}</div><div class="tt">${t(l + 'Tip')}</div></div>
+  $('#toggles').innerHTML = TOGGLES.map(([k, l]) => `<div class="toggle-row"><div class="tl">${t(l)} <span class="info" title="${esc(t(l + 'Tip'))}">${icon('info')}</span></div>
     <label class="switch"><input type="checkbox" data-tg="${k}" ${S[k] ? 'checked' : ''}><span></span></label></div>`).join('');
+  $$('#sidebar input[type=range]').forEach(rangeFill);
   ['customText', 'prohibitedText', 'aiModelName', 'titlePrefix', 'titleSuffix', 'kwFront', 'kwEnd'].forEach(k => { $('#' + k).value = S[k]; });
   $('#modelInput').value = S.model; $('#genSelect').value = S.generator; $('#formatSelect').value = S.format;
   syncToggles(); renderPresets();
@@ -760,7 +811,7 @@ function renderPresets() {
 }
 function renderPlatforms() {
   $('#platformTabs').innerHTML = Object.entries(PLATFORMS).map(([k, p]) =>
-    `<button data-plat="${k}" class="${S.platform === k ? 'active' : ''}"><i style="background:${p.color}"></i>${p.name}</button>`).join('');
+    `<button data-plat="${k}" class="${S.platform === k ? 'active' : ''}"><span class="pi" style="background:${p.color}">${p.badge}</span>${p.name}</button>`).join('');
 }
 function applyI18n() {
   document.documentElement.lang = S.lang;
@@ -771,7 +822,7 @@ function applyI18n() {
 }
 function applyTheme() {
   document.documentElement.dataset.theme = S.theme;
-  $('#themeBtn').textContent = S.theme === 'dark' ? '☀' : '☾';
+  $('#themeBtn').innerHTML = icon(S.theme === 'dark' ? 'sun' : 'moon');
   $('meta[name=theme-color]').content = S.theme === 'dark' ? '#0b1020' : '#ffffff';
 }
 function applyMode() {
@@ -783,88 +834,103 @@ function applyMode() {
 function renderAll() { applyI18n(); applyTheme(); applyMode(); renderSidebar(); renderPlatforms(); renderItems(); renderKeys(); }
 
 function statusLabel(s) { return { ready: t('ready'), queued: t('queued'), processing: t('processing') + '…', done: t('done'), failed: t('failed') }[s] || s; }
+function isDetail(it) { return (S.mode === 'metadata' && !!it.title && st(it) !== 'processing') || (S.mode === 'prompt' && it.st.prompt === 'done' && !!it.prompt); }
+function scoreBadge(it) {
+  const r = seoScore(it); const cls = r.score >= 85 ? 'good' : r.score >= 60 ? 'mid' : 'bad';
+  return `<span class="score ${cls}" title="${esc(r.fails.map(f => t(f)).join('\n') || t('seo_perfect'))}">SEO ${r.score}</span>`;
+}
 function cardHTML(it) {
-  const s = st(it); const p = P();
-  const kindL = t(it.kind);
-  let score = '';
-  if (S.mode === 'metadata' && it.title) {
-    const r = seoScore(it); const cls = r.score >= 85 ? 'good' : r.score >= 60 ? 'mid' : 'bad';
-    score = `<span class="score ${cls}" title="${esc(r.fails.map(f => t(f)).join('\n') || t('seo_perfect'))}">SEO ${r.score}</span>`;
-  }
+  const s = st(it); const p = P(); const detail = isDetail(it);
   const head = `<div class="card-head">
     ${S.mode === 'metadata' ? `<input type="checkbox" class="sel" ${it.selected ? 'checked' : ''} aria-label="select">` : ''}
     ${it.thumb ? `<img class="thumb" src="${it.thumb}" alt="">` : `<div class="thumb"></div>`}
-    <div class="finfo"><div class="fname" title="${esc(it.name)}">${esc(it.name)}</div><div class="sub">${kindL} • ${fmtSize(it.size || 0)}</div></div>
-    ${score}<span class="status ${s}">${statusLabel(s)}</span>
-    ${it.file ? `<button class="icon-btn" data-act="regen" title="${t('regenerate')}">↻</button>` : ''}
-    <button class="icon-btn" data-act="remove" title="${t('removeItem')}">✕</button></div>`;
-  const err = s === 'failed' && it.err ? `<div class="err">⚠ ${esc(it.err)}</div>` : '';
-  let body = '';
-  if (S.mode === 'metadata' && it.title) {
-    body = `<div class="card-body">
-      <img class="preview" src="${it.thumb || ''}" alt="">
-      <div class="fields">
-        <div class="field"><div class="flabel">${t('title')} <span class="count" data-c="title"></span><button class="copy" data-copy="title">${t('copy')}</button></div>
-          <textarea rows="2" data-f="title">${esc(it.title)}</textarea></div>
-        <div class="field ${p.hasDesc ? '' : 'dim'}"><div class="flabel">${t('description')} <span class="count" data-c="desc"></span><button class="copy" data-copy="description">${t('copy')}</button></div>
-          <textarea rows="2" data-f="description">${esc(it.description)}</textarea>${p.hasDesc ? '' : `<small class="hint">${t('descNotUsed')}</small>`}</div>
-        <div class="field"><div class="flabel">${t('keywords')} <span class="count" data-c="kw"></span><button class="copy" data-copy="keywords">${t('copy')}</button></div>
-          <div class="chips">${chipsHTML(it)}</div>
-          <input class="kw-add" data-kwadd placeholder="${esc(t('addKwPh'))}"><small class="hint">${t('dragHint')}</small></div>
-        <div class="cats">
-          <label>${t('category')}<select data-f="adobeCat"><option value="0">—</option>${ADOBE_CATS.map((c, i) => `<option value="${i + 1}" ${it.adobeCat === i + 1 ? 'selected' : ''}>${i + 1}. ${c}</option>`).join('')}</select></label>
-          <label>${t('ssCategory')}<select data-f="ssCat"><option value="">—</option>${SS_CATS.map(c => `<option ${it.ssCat === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
-        </div>
-        ${S.aiGen && it.prompt ? `<div class="field"><div class="flabel">${t('prompt')} (Freepik)<button class="copy" data-copy="prompt">${t('copy')}</button></div><textarea rows="2" data-f="prompt">${esc(it.prompt)}</textarea></div>` : ''}
-        <div class="tips" data-tips></div>
-        <div class="outname">${t('csvName')}: <code data-outname>${esc(outName(it))}</code></div>
-      </div></div>`;
-  } else if (S.mode === 'prompt' && it.prompt && it.st.prompt === 'done') {
-    body = `<div class="card-body">
-      <img class="preview" src="${it.thumb || ''}" alt="">
-      <div class="fields">
-        <div class="field"><div class="flabel">${t('prompt')} <span class="count" data-c="prompt"></span><button class="copy" data-copy="prompt">${t('copy')}</button></div><textarea rows="6" data-f="prompt">${esc(it.prompt)}</textarea></div>
-        <div class="field"><div class="flabel">${t('negative')}<button class="copy" data-copy="negative">${t('copy')}</button></div><textarea rows="2" data-f="negative">${esc(it.negative)}</textarea></div>
+    <div class="finfo"><div class="fname" title="${esc(it.name)}">${esc(it.name)}</div><div class="sub">${t(it.kind)} • ${fmtSize(it.size || 0)}</div></div>
+    <div class="card-actions">
+      ${detail && S.mode === 'metadata' ? scoreBadge(it) : ''}
+      ${detail ? `<span class="status ${s}">${statusLabel(s)}</span>` : ''}
+      ${it.file && (detail || s === 'failed') ? `<button class="icon-btn" data-act="regen" title="${t('regenerate')}">${icon('refresh')}</button>` : ''}
+      <button class="icon-btn" data-act="remove" title="${t('removeItem')}">${icon('x')}</button>
+    </div></div>`;
+  if (!detail) {
+    let body;
+    if (s === 'processing') body = `<div class="card-state processing"><span class="spin"></span>${t('processing')}…</div>`;
+    else if (s === 'queued') body = `<div class="card-state queued">${t('queued')}</div>`;
+    else if (s === 'failed') body = `<div class="card-state failed">⚠ ${esc(it.err || t('failed'))}</div>`;
+    else body = `<div class="card-state">${t('readyProc')}</div>`;
+    return head + body;
+  }
+  const errLine = s === 'failed' && it.err ? `<div class="card-state failed">⚠ ${esc(it.err)}</div>` : '';
+  if (S.mode === 'prompt') {
+    return head + errLine + `<div class="detail">
+      <div class="pv"><div class="sect-title">${t('imagePreview')}</div><img class="preview" src="${it.thumb || ''}" alt=""></div>
+      <div class="gm">
+        <div class="sect-title">${t('prompt')}<button class="btn sm accent" data-act="copyprompt">${icon('copy')}${t('copy')}</button></div>
+        <div><div class="fld-label">${t('prompt')} <span class="count" data-c="prompt"></span><button class="copy" data-copy="prompt" title="${t('copy')}">${icon('copy')}</button></div><textarea class="ed" rows="6" data-f="prompt">${esc(it.prompt)}</textarea></div>
+        <div><div class="fld-label">${t('negative')}<button class="copy" data-copy="negative" title="${t('copy')}">${icon('copy')}</button></div><textarea class="ed" rows="2" data-f="negative">${esc(it.negative)}</textarea></div>
       </div></div>`;
   }
-  return head + err + body;
+  return head + errLine + `<div class="detail">
+    <div class="pv"><div class="sect-title">${t('imagePreview')}</div><img class="preview" src="${it.thumb || ''}" alt=""><div class="tips" data-tips style="margin-top:14px"></div></div>
+    <div class="gm">
+      <div class="sect-title">${t('generatedMeta')}<button class="btn sm accent" data-act="csv">${icon('download')}Download CSV</button></div>
+      <div><div class="fld-label">${t('filename')}:<button class="copy" data-copy="outname" title="${t('copy')}">${icon('copy')}</button></div><div class="fname-v" data-outname>${esc(outName(it))}</div></div>
+      <div><div class="fld-label">${t('title')}: <span class="count" data-c="title"></span><button class="copy" data-copy="title" title="${t('copy')}">${icon('copy')}</button></div>
+        <textarea class="ed" rows="1" data-f="title">${esc(it.title)}</textarea></div>
+      <div class="${p.hasDesc ? '' : 'dim'}"><div class="fld-label">${t('description')}: <span class="count" data-c="desc"></span><button class="copy" data-copy="description" title="${t('copy')}">${icon('copy')}</button></div>
+        <textarea class="ed" rows="1" data-f="description" ${p.hasDesc ? '' : `title="${esc(t('descNotUsed'))}"`}>${esc(it.description)}</textarea></div>
+      <div><div class="fld-label">${t('keywords')}: <span class="count" data-c="kw"></span><button class="copy" data-copy="keywords" title="${t('copy')}">${icon('copy')}</button></div>
+        <div class="chips">${chipsHTML(it)}</div>
+        <input class="kw-add" data-kwadd placeholder="${esc(t('addKwPh'))}" title="${esc(t('dragHint'))}"></div>
+      <div><div class="fld-label">${t('category')}:</div>
+        <div class="cats">
+          <span class="cat-pill"><select data-f="adobeCat"><option value="0">—</option>${ADOBE_CATS.map((c, i) => `<option value="${i + 1}" ${it.adobeCat === i + 1 ? 'selected' : ''}>${c}</option>`).join('')}</select></span>
+          ${S.platform === 'shutterstock' || S.platform === 'general' ? `<span class="cat-pill ss"><select data-f="ssCat"><option value="">—</option>${SS_CATS.map(c => `<option ${it.ssCat === c ? 'selected' : ''}>${c}</option>`).join('')}</select></span>` : ''}
+        </div></div>
+      ${S.aiGen && it.prompt ? `<div><div class="fld-label">${t('prompt')} (Freepik):<button class="copy" data-copy="prompt" title="${t('copy')}">${icon('copy')}</button></div><textarea class="ed" rows="2" data-f="prompt">${esc(it.prompt)}</textarea></div>` : ''}
+    </div></div>`;
 }
 function chipsHTML(it) {
   return it.keywords.map((k, i) => `<span class="chip ${i < 10 ? 'top' : ''}" draggable="true" data-i="${i}">${esc(k)}<button class="x" data-kwdel="${i}" aria-label="remove">×</button></span>`).join('');
 }
 function cardEl(it) {
-  const el = document.createElement('div'); el.className = 'card st-' + st(it); el.dataset.id = it.id;
+  const el = document.createElement('div'); el.className = 'card st-' + st(it) + (isDetail(it) ? ' wide' : ''); el.dataset.id = it.id;
   el.innerHTML = cardHTML(it); refreshMeta(el, it); return el;
 }
 function renderItems() {
   const box = $('#items'); box.innerHTML = '';
   state.items.sort((a, b) => a.order - b.order).forEach(it => box.appendChild(cardEl(it)));
   $('#toolbar').classList.toggle('hidden', !state.items.length);
+  $('#runRow').classList.toggle('hidden', !state.items.length);
   updateStats();
 }
 function updateCard(it) {
   const old = $(`.card[data-id="${it.id}"]`); if (!old) return;
   old.replaceWith(cardEl(it));
 }
+function autosize(ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; }
 function refreshMeta(el, it) {
-  if (S.mode === 'metadata' && it.title) {
+  if (!isDetail(it)) return;
+  requestAnimationFrame(() => el.querySelectorAll('textarea.ed').forEach(autosize));
+  if (S.mode === 'metadata') {
     const p = P(); const kmax = Math.min(S.kwMax, p.kwMax);
     const tc = el.querySelector('[data-c=title]'); if (tc) { tc.textContent = `${it.title.length}/${p.titleMax} ${t('chars')} • ${wordCount(it.title)} ${t('words')}`; tc.classList.toggle('over', it.title.length > p.titleMax); }
-    const dc = el.querySelector('[data-c=desc]'); if (dc) dc.textContent = `${wordCount(it.description)} ${t('words')} • ${it.description.length} ${t('chars')}`;
+    const dc = el.querySelector('[data-c=desc]'); if (dc) dc.textContent = `${wordCount(it.description)} ${t('words')}`;
     const kc = el.querySelector('[data-c=kw]'); if (kc) { kc.textContent = `${it.keywords.length}/${kmax}`; kc.classList.toggle('over', it.keywords.length > kmax); }
     const r = seoScore(it);
-    const tips = el.querySelector('[data-tips]'); if (tips) tips.innerHTML = r.fails.length ? r.fails.map(f => `<div>⚠ ${t(f)}</div>`).join('') : `<div>${t('seo_perfect')}</div>`;
+    const tips = el.querySelector('[data-tips]'); if (tips) tips.innerHTML = `<b>SEO ${r.score}/100</b>` + (r.fails.length ? r.fails.map(f => `<div>⚠ ${t(f)}</div>`).join('') : `<div>${t('seo_perfect')}</div>`);
     const sc = el.querySelector('.score'); if (sc) { sc.textContent = 'SEO ' + r.score; sc.className = 'score ' + (r.score >= 85 ? 'good' : r.score >= 60 ? 'mid' : 'bad'); sc.title = r.fails.map(f => t(f)).join('\n') || t('seo_perfect'); }
     const on = el.querySelector('[data-outname]'); if (on) on.textContent = outName(it);
-  } else if (S.mode === 'prompt' && it.prompt) {
+  } else {
     const pc = el.querySelector('[data-c=prompt]'); if (pc) pc.textContent = `${wordCount(it.prompt)} ${t('words')}`;
   }
 }
 function updateStats() {
   const c = { done: 0, processing: 0, queued: 0, failed: 0 };
   state.items.forEach(i => { const s = st(i); if (s in c) c[s]++; });
-  $('#cDone').textContent = c.done; $('#cProc').textContent = c.processing + c.queued; $('#cFail').textContent = c.failed; $('#cTotal').textContent = state.items.length;
+  const pad = n => String(n).padStart(2, '0');
+  $('#cDone').textContent = pad(c.done); $('#cProc').textContent = pad(c.processing + c.queued); $('#cFail').textContent = pad(c.failed);
   $('#progressBar').style.width = state.items.length ? ((c.done + c.failed) / state.items.length * 100) + '%' : '0';
+  $('#retryBtn').classList.toggle('hidden', !c.failed || state.running);
 }
 function renderKeys() {
   $('#keyCount').textContent = state.keys.filter(k => !k.bad).length;
@@ -966,7 +1032,7 @@ function bind() {
   $('#sidebar').addEventListener('input', e => {
     const k = e.target.dataset.set;
     if (k) {
-      S[k] = +e.target.value; $('#v_' + k).textContent = S[k];
+      S[k] = +e.target.value; $('#v_' + k).textContent = S[k]; rangeFill(e.target);
       const pairs = { titleMin: 'titleMax', kwMin: 'kwMax', descMin: 'descMax', promptMin: 'promptMax' };
       for (const [a, b] of Object.entries(pairs)) {
         if (k === a && S[a] > S[b]) { S[b] = S[a]; syncSlider(b); }
@@ -988,7 +1054,7 @@ function bind() {
       if (pr) { Object.assign(S, pr); saveSettings(); renderSidebar(); renderPlatforms(); applyMode(); renderItems(); $('#presetSelect').value = v; }
     }
   });
-  $('#modeSeg').addEventListener('click', e => { const m = e.target.dataset.mode; if (!m) return; S.mode = m; saveSettings(); applyMode(); renderItems(); });
+  $('#modeSeg').addEventListener('click', e => { const m = e.target.closest('[data-mode]')?.dataset.mode; if (!m) return; S.mode = m; saveSettings(); applyMode(); renderItems(); });
   $('#presetSave').onclick = () => {
     const n = prompt(t('presetNamePrompt')); if (!n || !n.trim()) return;
     const user = ls.get('sm_presets', {}); user[n.trim()] = Object.fromEntries(PRESET_KEYS.map(k => [k, S[k]])); ls.set('sm_presets', user);
@@ -1002,7 +1068,19 @@ function bind() {
   $('#platformTabs').addEventListener('click', e => { const b = e.target.closest('[data-plat]'); if (!b) return; S.platform = b.dataset.plat; saveSettings(); renderPlatforms(); renderItems(); });
 
   // top bar
-  $('#sidebarToggle').onclick = () => $('#sidebar').classList.toggle('open');
+  $('#sidebarToggle').onclick = () => {
+    if (matchMedia('(max-width:900px)').matches) $('#layout').classList.toggle('mobile-open');
+    else { $('#layout').classList.toggle('collapsed'); ls.set('sm_sideCollapsed', $('#layout').classList.contains('collapsed')); }
+  };
+  document.querySelector('.main').addEventListener('click', () => $('#layout').classList.remove('mobile-open'));
+  $('#reloadBtn').onclick = () => location.reload();
+  $('#tutorialBtn').onclick = () => openModal('welcomeModal');
+  $('#bulkToggle').onclick = () => $('#bulkRow').classList.toggle('hidden');
+  const secState = ls.get('sm_secs', {});
+  $$('.sec').forEach(sec => {
+    const k = sec.dataset.sec; if (k in secState) sec.classList.toggle('collapsed', secState[k]);
+    sec.querySelector('.sec-head').addEventListener('click', () => { sec.classList.toggle('collapsed'); secState[k] = sec.classList.contains('collapsed'); ls.set('sm_secs', secState); });
+  });
   $('#langBtn').onclick = () => { S.lang = S.lang === 'bn' ? 'en' : 'bn'; saveSettings(); renderAll(); };
   $('#themeBtn').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; saveSettings(); applyTheme(); };
   $('#keysBtn').onclick = () => openModal('keysModal');
@@ -1096,7 +1174,9 @@ function bind() {
     if (act === 'remove') { state.items = state.items.filter(i => i !== it); DB.del('workspace', it.id); card.remove(); updateStats(); $('#toolbar').classList.toggle('hidden', !state.items.length); return; }
     if (act === 'regen') { it.st[S.mode] = 'ready'; runQueue([it]); return; }
     const cp = e.target.closest('[data-copy]')?.dataset.copy;
-    if (cp) { copyText(cp === 'keywords' ? it.keywords.join(', ') : it[cp] || ''); return; }
+    if (cp) { copyText(cp === 'keywords' ? it.keywords.join(', ') : cp === 'outname' ? outName(it) : it[cp] || ''); return; }
+    if (act === 'csv') { download(`${slugify(splitName(outName(it))[0], 40)}-${S.platform}.csv`, new Blob([buildCsv(S.platform, [it])], { type: 'text/csv;charset=utf-8' })); return; }
+    if (act === 'copyprompt') { copyText(it.prompt + (it.negative ? '\n\nNegative: ' + it.negative : '')); return; }
     const del = e.target.dataset.kwdel;
     if (del != null) { it.keywords.splice(+del, 1); rerenderChips(card, it); }
   });
@@ -1111,7 +1191,7 @@ function bind() {
     const f = e.target.dataset.f; if (!f || f === 'adobeCat' || f === 'ssCat') return;
     const it = itemOf(e.target); if (!it) return;
     it[f] = e.target.value.replace(/[\r\n]+/g, f === 'prompt' || f === 'description' ? ' ' : ' ');
-    refreshMeta(e.target.closest('.card'), it); persist(it);
+    autosize(e.target); refreshMeta(e.target.closest('.card'), it); persist(it);
   });
   items.addEventListener('keydown', e => {
     if (!e.target.matches('[data-kwadd]') || e.key !== 'Enter') return;
@@ -1142,9 +1222,13 @@ function bind() {
   window.addEventListener('offline', () => toast(t('offline'), 'err', 5000));
   window.addEventListener('online', () => toast(t('online'), 'ok'));
 }
-function syncSlider(k) { const el = $(`[data-set="${k}"]`); if (el) el.value = S[k]; const v = $('#v_' + k); if (v) v.textContent = S[k]; }
+function syncSlider(k) { const el = $(`[data-set="${k}"]`); if (el) { el.value = S[k]; rangeFill(el); } const v = $('#v_' + k); if (v) v.textContent = S[k]; }
 
 /* ================= PWA ================= */
+function updateToast() {
+  const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = `${esc(t('updateReady'))} <button class="btn sm accent">${icon('refresh')}OK</button>`;
+  el.querySelector('button').onclick = () => location.reload(); $('#toasts').appendChild(el); setTimeout(() => el.remove(), 30000);
+}
 let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; $('#installBtn').classList.remove('hidden'); });
 window.addEventListener('appinstalled', () => $('#installBtn').classList.add('hidden'));
@@ -1153,14 +1237,14 @@ function bindPwa() {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').then(reg => {
       reg.addEventListener('updatefound', () => {
-        const nw = reg.installing; nw?.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) toast(t('updateReady'), '', 8000); });
+        const nw = reg.installing; nw?.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) updateToast(); });
       });
     }).catch(e => console.warn('SW', e));
   }
 }
 
 /* ================= Init ================= */
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.2.0';
 async function init() {
   const models = ls.get('sm_models', []);
   $('#modelList').innerHTML = (models.length ? models : ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.5-flash-lite']).map(m => `<option value="${esc(m)}">`).join('');
@@ -1168,8 +1252,9 @@ async function init() {
     const saved = await DB.all('workspace');
     state.items = saved.map(i => ({ ...i, st: Object.fromEntries(Object.entries(i.st || {}).map(([k, v]) => [k, ['processing', 'queued'].includes(v) ? 'ready' : v])) }));
   } catch {}
-  renderAll(); bind(); bindPwa();
-  const vEl = document.createElement('div'); vEl.className = 'hint'; vEl.style.marginTop = '8px'; vEl.textContent = 'StockMeta v' + APP_VERSION; $('#sidebar').appendChild(vEl);
+  applyIcons(); renderAll(); bind(); bindPwa();
+  $('#versionTag').textContent = 'StockMeta v' + APP_VERSION;
+  if (ls.get('sm_sideCollapsed', false) && !matchMedia('(max-width:900px)').matches) $('#layout').classList.add('collapsed');
   if (!state.keys.length && !ls.get('sm_welcomed', false)) { openModal('welcomeModal'); ls.set('sm_welcomed', true); }
 }
 document.addEventListener('DOMContentLoaded', init);

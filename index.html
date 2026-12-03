@@ -5,148 +5,168 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>StockMeta – AI Stock Metadata Generator</title>
 <meta name="description" content="AI দিয়ে Adobe Stock, Shutterstock, Freepik সহ সব স্টক সাইটের জন্য SEO-অপ্টিমাইজড title, keyword ও description তৈরি করুন।">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#0b1120">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StockMeta">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="topbar">
-  <button id="sidebarToggle" class="icon-btn only-mobile" aria-label="Menu">☰</button>
   <div class="brand"><img src="icons/icon-192.png" alt=""><span>Stock<b>Meta</b></span></div>
+  <button id="sidebarToggle" class="icon-btn" title="Sidebar"><i data-icon="sidebar"></i></button>
+  <button id="reloadBtn" class="icon-btn hide-sm" title="Reload"><i data-icon="refresh"></i></button>
   <div class="top-actions">
-    <button id="installBtn" class="btn ghost hidden" data-i18n="install">Install</button>
-    <button id="historyBtn" class="btn ghost" data-i18n="history">History</button>
-    <button id="keysBtn" class="btn primary"><span data-i18n="apiKeys">API Keys</span> <span id="keyCount" class="pill-count">0</span></button>
-    <button id="langBtn" class="icon-btn" title="Language / ভাষা">EN</button>
-    <button id="themeBtn" class="icon-btn" title="Theme">☀</button>
+    <button id="installBtn" class="tbtn ghost hidden"><i data-icon="download"></i><span data-i18n="install">Install</span></button>
+    <button id="tutorialBtn" class="tbtn cyan hide-sm" data-i18n="tutorial">Tutorial</button>
+    <button id="historyBtn" class="tbtn red" data-i18n="history">History</button>
+    <button id="keysBtn" class="tbtn cyan"><span data-i18n="apiKeys">API Key</span><span id="keyCount" class="pill-count">0</span></button>
+    <button id="langBtn" class="icon-btn txt" title="Language / ভাষা">EN</button>
+    <button id="themeBtn" class="icon-btn" title="Theme"><i data-icon="sun"></i></button>
   </div>
 </header>
 
-<div class="layout">
+<div class="layout" id="layout">
   <aside id="sidebar" class="sidebar">
-    <section class="panel">
-      <h3 data-i18n="mode">Mode</h3>
-      <div class="seg" id="modeSeg">
-        <button data-mode="metadata" data-i18n="modeMeta">Metadata</button>
-        <button data-mode="prompt" data-i18n="modePrompt">Image to Prompt</button>
+    <section class="sec" data-sec="mode">
+      <button class="sec-head"><span data-i18n="modeSelection">Mode Selection</span><i data-icon="chev"></i></button>
+      <div class="sec-body">
+        <div class="mode-grid" id="modeSeg">
+          <button data-mode="metadata"><i data-icon="file"></i><span data-i18n="modeMeta">Metadata</span></button>
+          <button data-mode="prompt"><i data-icon="chat"></i><span data-i18n="modePrompt">Image to Prompt</span></button>
+        </div>
+        <div class="row preset-row">
+          <select id="presetSelect" class="grow"></select>
+          <button id="presetSave" class="icon-btn sm" title="Save preset"><i data-icon="save"></i></button>
+          <button id="presetDelete" class="icon-btn sm" title="Delete preset"><i data-icon="trash"></i></button>
+        </div>
       </div>
     </section>
 
-    <section class="panel">
-      <h3 data-i18n="presets">Presets</h3>
-      <div class="row">
-        <select id="presetSelect" class="grow"></select>
-        <button id="presetSave" class="btn small" data-i18n="save">Save</button>
-        <button id="presetDelete" class="btn small ghost" title="Delete">🗑</button>
+    <section class="sec meta-only" data-sec="custom">
+      <button class="sec-head"><span data-i18n="customization">Metadata Customization</span><i data-icon="chev"></i></button>
+      <div class="sec-body"><div id="sliders"></div></div>
+    </section>
+
+    <section class="sec prompt-only" data-sec="prompt">
+      <button class="sec-head"><span data-i18n="promptSettings">Prompt settings</span><i data-icon="chev"></i></button>
+      <div class="sec-body">
+        <label class="lbl" data-i18n="generator">Generator</label>
+        <select id="genSelect" class="full">
+          <option value="midjourney">Midjourney</option>
+          <option value="firefly">Adobe Firefly</option>
+          <option value="ideogram">Ideogram</option>
+          <option value="sd">Stable Diffusion / Flux</option>
+          <option value="general">General</option>
+        </select>
+        <div id="promptSliders"></div>
       </div>
     </section>
 
-    <section class="panel meta-only">
-      <h3 data-i18n="customization">Customization</h3>
-      <div id="sliders"></div>
-    </section>
-
-    <section class="panel prompt-only">
-      <h3 data-i18n="promptSettings">Prompt settings</h3>
-      <label class="lbl" data-i18n="generator">Generator</label>
-      <select id="genSelect" class="full">
-        <option value="midjourney">Midjourney</option>
-        <option value="firefly">Adobe Firefly</option>
-        <option value="ideogram">Ideogram</option>
-        <option value="sd">Stable Diffusion / Flux</option>
-        <option value="general">General</option>
-      </select>
-      <div id="promptSliders"></div>
-    </section>
-
-    <section class="panel">
-      <h3 data-i18n="settings">Settings</h3>
-      <div id="toggles"></div>
-      <div id="aiModelWrap" class="sub-field hidden">
-        <label class="lbl" data-i18n="aiModelName">AI tool used</label>
-        <input id="aiModelName" class="full" placeholder="Midjourney 7">
+    <section class="sec" data-sec="settings">
+      <button class="sec-head gear"><span><i data-icon="gear"></i> <b data-i18n="settingsUp">SETTINGS</b></span><i data-icon="chev"></i></button>
+      <div class="sec-body">
+        <div id="toggles"></div>
+        <div id="aiModelWrap" class="sub-field hidden">
+          <label class="lbl" data-i18n="aiModelName">AI tool used</label>
+          <input id="aiModelName" class="full" placeholder="Midjourney 7">
+        </div>
+        <div id="customWrap" class="sub-field hidden">
+          <textarea id="customText" class="full" rows="3" data-i18n-ph="customPh"></textarea>
+        </div>
+        <div id="prohibitedWrap" class="sub-field hidden">
+          <textarea id="prohibitedText" class="full" rows="3" data-i18n-ph="prohibitedPh"></textarea>
+        </div>
+        <small class="hint" data-i18n="trademarkNote"></small>
       </div>
-      <div id="customWrap" class="sub-field hidden">
-        <textarea id="customText" class="full" rows="3" data-i18n-ph="customPh"></textarea>
+    </section>
+
+    <section class="sec meta-only collapsed" data-sec="affix">
+      <button class="sec-head"><span data-i18n="prefixSuffix">Always add</span><i data-icon="chev"></i></button>
+      <div class="sec-body">
+        <label class="lbl" data-i18n="titlePrefix">Title prefix</label><input id="titlePrefix" class="full">
+        <label class="lbl" data-i18n="titleSuffix">Title suffix</label><input id="titleSuffix" class="full">
+        <label class="lbl" data-i18n="kwFront">Keywords at start</label><input id="kwFront" class="full" placeholder="kw1, kw2">
+        <label class="lbl" data-i18n="kwEnd">Keywords at end</label><input id="kwEnd" class="full" placeholder="kw1, kw2">
       </div>
-      <div id="prohibitedWrap" class="sub-field hidden">
-        <textarea id="prohibitedText" class="full" rows="3" data-i18n-ph="prohibitedPh"></textarea>
+    </section>
+
+    <section class="sec collapsed" data-sec="adv">
+      <button class="sec-head"><span data-i18n="advanced">Advanced</span><i data-icon="chev"></i></button>
+      <div class="sec-body">
+        <div id="advSliders"></div>
+        <label class="lbl" data-i18n="model">Gemini model</label>
+        <input id="modelInput" class="full" list="modelList">
+        <datalist id="modelList"></datalist>
       </div>
-      <small class="hint" data-i18n="trademarkNote">Brand names are always removed</small>
     </section>
-
-    <section class="panel meta-only">
-      <h3 data-i18n="prefixSuffix">Always add</h3>
-      <label class="lbl" data-i18n="titlePrefix">Title prefix</label><input id="titlePrefix" class="full">
-      <label class="lbl" data-i18n="titleSuffix">Title suffix</label><input id="titleSuffix" class="full">
-      <label class="lbl" data-i18n="kwFront">Keywords at start</label><input id="kwFront" class="full" placeholder="kw1, kw2">
-      <label class="lbl" data-i18n="kwEnd">Keywords at end</label><input id="kwEnd" class="full" placeholder="kw1, kw2">
-    </section>
-
-    <section class="panel">
-      <h3 data-i18n="advanced">Advanced</h3>
-      <div id="advSliders"></div>
-      <label class="lbl" data-i18n="model">Gemini model</label>
-      <input id="modelInput" class="full" list="modelList">
-      <datalist id="modelList"></datalist>
-    </section>
-
-    <p class="privacy" data-i18n="privacy"></p>
+    <div class="side-foot"><span id="versionTag"></span></div>
   </aside>
 
   <main class="main">
-    <nav id="platformTabs" class="platforms meta-only"></nav>
+    <div class="plat-wrap meta-only">
+      <div class="plat-title" data-i18n="platforms">PLATFORMS</div>
+      <nav id="platformTabs" class="platforms"></nav>
+    </div>
     <div id="aiNotice" class="notice hidden" data-i18n="aiReminder"></div>
 
     <div id="dropzone" class="dropzone">
-      <div class="up-icon">⬆</div>
-      <h2 data-i18n="chooseFiles">Choose files</h2>
+      <div class="up-icon"><i data-icon="upload"></i></div>
+      <h2 data-i18n="chooseFiles">Choose Files</h2>
       <div class="row center wrap">
         <button class="btn pill" data-pick="photo" data-i18n="images">Images</button>
         <button class="btn pill" data-pick="vector" data-i18n="vectors">Vectors</button>
         <button class="btn pill red" data-pick="video" data-i18n="videos">Videos</button>
       </div>
-      <p class="hint" data-i18n="dropHint"></p>
+      <div class="privacy-title"><i data-icon="lock"></i><span data-i18n="privacyTitle">Privacy Statement</span></div>
+      <p class="privacy-text" data-i18n="privacy"></p>
+      <p class="unlimited" data-i18n="unlimited">Process unlimited files in a single action</p>
       <input type="file" id="fileInput" multiple hidden>
     </div>
 
+    <div id="runRow" class="run-row hidden">
+      <button id="processBtn" class="btn run"><i data-icon="play"></i><span data-i18n="processAll">Process All</span></button>
+      <button id="pauseBtn" class="btn hidden"><i data-icon="pause"></i><span id="pauseTxt" data-i18n="pause">Pause</span></button>
+      <button id="stopBtn" class="btn ghost hidden"><i data-icon="stop"></i><span data-i18n="stop">Stop</span></button>
+      <button id="retryBtn" class="btn ghost hidden"><i data-icon="refresh"></i><span data-i18n="retryFailed">Retry Failed</span></button>
+    </div>
+
     <div id="toolbar" class="toolbar hidden">
-      <div class="stats">
-        <span class="stat"><i class="dot green"></i><span data-i18n="success">Success</span>: <b id="cDone">0</b></span>
-        <span class="stat"><i class="dot blue"></i><span data-i18n="processing">Processing</span>: <b id="cProc">0</b></span>
-        <span class="stat"><i class="dot red"></i><span data-i18n="failed">Failed</span>: <b id="cFail">0</b></span>
-        <span class="stat"><span data-i18n="total">Total</span>: <b id="cTotal">0</b></span>
+      <div class="gen-bar">
+        <span class="gen-title" data-i18n="generatedData">Generated Data</span>
+        <span class="stat"><i class="dot green"></i><span data-i18n="successUp">SUCCESS</span>: <b id="cDone">00</b></span>
+        <span class="stat"><i class="dot blue"></i><span data-i18n="processingUp">PROCESSING</span>: <b id="cProc">00</b></span>
+        <span class="stat"><i class="dot red"></i><span data-i18n="failedUp">FAILED</span>: <b id="cFail">00</b></span>
+        <div class="progress"><div id="progressBar"></div></div>
       </div>
-      <div class="progress"><div id="progressBar"></div></div>
-      <div class="row wrap">
-        <button id="processBtn" class="btn primary" data-i18n="processAll">Process All</button>
-        <button id="pauseBtn" class="btn hidden" data-i18n="pause">Pause</button>
-        <button id="stopBtn" class="btn ghost hidden" data-i18n="stop">Stop</button>
-        <button id="retryBtn" class="btn" data-i18n="retryFailed">Retry failed</button>
+      <div class="tools-row">
+        <label class="chk meta-only"><input type="checkbox" id="selectAll"> <span data-i18n="selectAll">Select all</span></label>
+        <button id="bulkToggle" class="btn sm ghost meta-only"><i data-icon="tag"></i><span data-i18n="bulkEdit">Bulk edit</span></button>
         <span class="spacer"></span>
-        <label class="inline meta-only"><span data-i18n="format">Format</span>
-          <select id="formatSelect">
-            <option value="none">None</option><option value="eps">EPS</option><option value="ai">AI</option><option value="svg">SVG</option>
+        <div class="fmt meta-only">
+          <i data-icon="file"></i>
+          <select id="formatSelect" title="Format">
+            <option value="none">Format: None</option><option value="eps">EPS</option><option value="ai">AI</option><option value="svg">SVG</option>
           </select>
-        </label>
-        <button id="csvBtn" class="btn accent" data-i18n="downloadCsv">CSV</button>
-        <button id="zipBtn" class="btn accent" data-i18n="zipAll">ZIP</button>
-        <label class="inline"><input type="checkbox" id="zipFiles"> <span data-i18n="includeFiles">with files</span></label>
-        <button id="clearBtn" class="btn ghost" data-i18n="clearAll">Clear All</button>
+        </div>
+        <button id="csvBtn" class="btn sm accent"><i data-icon="download"></i><span data-i18n="downloadCsv">CSV</span></button>
+        <button id="zipBtn" class="btn sm accent2"><i data-icon="download"></i><span data-i18n="zipAll">ZIP</span></button>
+        <label class="chk"><input type="checkbox" id="zipFiles"> <span data-i18n="includeFiles">with files</span></label>
+        <button id="clearBtn" class="btn sm ghost"><i data-icon="x"></i><span data-i18n="clearAll">Clear All</span></button>
       </div>
-      <div class="bulk row wrap meta-only">
-        <label class="inline"><input type="checkbox" id="selectAll"> <span data-i18n="selectAll">Select all</span></label>
+      <div id="bulkRow" class="bulk hidden meta-only">
         <input id="bulkAdd" class="grow" data-i18n-ph="bulkAddPh">
         <select id="bulkPos"><option value="front" data-i18n="front">front</option><option value="end" data-i18n="end">end</option></select>
-        <button id="bulkAddBtn" class="btn small" data-i18n="add">Add</button>
+        <button id="bulkAddBtn" class="btn sm" data-i18n="add">Add</button>
         <input id="bulkRemove" class="grow" data-i18n-ph="bulkRemovePh">
-        <button id="bulkRemoveBtn" class="btn small" data-i18n="remove">Remove</button>
+        <button id="bulkRemoveBtn" class="btn sm" data-i18n="remove">Remove</button>
+        <small class="hint full-row" data-i18n="bulkHint"></small>
       </div>
-      <small class="hint meta-only" data-i18n="bulkHint"></small>
     </div>
 
     <div id="items" class="items"></div>
@@ -156,7 +176,7 @@
 <!-- API keys modal -->
 <div id="keysModal" class="modal hidden">
   <div class="modal-box">
-    <div class="modal-head"><h2 data-i18n="keysTitle">Gemini API Keys</h2><button class="icon-btn" data-close>✕</button></div>
+    <div class="modal-head"><h2 data-i18n="keysTitle">Gemini API Keys</h2><button class="icon-btn" data-close><i data-icon="x"></i></button></div>
     <p class="hint" data-i18n="keysHelp"></p>
     <div class="row"><input id="keyInput" class="grow" type="password" autocomplete="off" data-i18n-ph="keyPh"><button id="addKeyBtn" class="btn primary" data-i18n="addKey">Add</button></div>
     <ul id="keyList" class="key-list"></ul>
@@ -170,15 +190,15 @@
 <!-- History modal -->
 <div id="historyModal" class="modal hidden">
   <div class="modal-box wide">
-    <div class="modal-head"><h2 data-i18n="historyTitle">History</h2><button class="icon-btn" data-close>✕</button></div>
+    <div class="modal-head"><h2 data-i18n="historyTitle">History</h2><button class="icon-btn" data-close><i data-icon="x"></i></button></div>
     <div id="historyList" class="history-list"></div>
   </div>
 </div>
 
-<!-- Welcome modal -->
+<!-- Welcome / tutorial modal -->
 <div id="welcomeModal" class="modal hidden">
   <div class="modal-box">
-    <div class="modal-head"><h2 data-i18n="welcomeTitle">Welcome</h2><button class="icon-btn" data-close>✕</button></div>
+    <div class="modal-head"><h2 data-i18n="welcomeTitle">Welcome</h2><button class="icon-btn" data-close><i data-icon="x"></i></button></div>
     <ol class="steps">
       <li data-i18n="welcome1"></li><li data-i18n="welcome2"></li><li data-i18n="welcome3"></li><li data-i18n="welcome4"></li>
     </ol>
